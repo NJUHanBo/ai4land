@@ -1,0 +1,237 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { GITHUB_URL, SITE_TITLE } from '../consts';
+import { KITS } from '../data/kits';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead
+			title={`开源工具 · ${SITE_TITLE}`}
+			description="面向地球科学、遥感与土地系统研究者的可复现开源小工具与 AI 协作模板。"
+		/>
+	</head>
+	<body>
+		<Header />
+		<main class="container tools-shell">
+			<header class="page-head">
+				<span class="eyebrow">SPECIFICATION SHEET // OPEN-SOURCE KITS</span>
+				<h1>开源工具与科研模板</h1>
+				<p class="page-lead">
+					这里整理的是我在实际科研工作里长期使用的轻量脚本、核查清单与研究仓库，尽量少依赖、好拆解，方便同行直接放进自己的项目目录里。全部公开代码持续托管在
+					<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo)</a>。
+				</p>
+			</header>
+
+			<div class="tools-stack">
+				{
+					KITS.map((kit) => (
+						<article class="spec-card tool-sheet reveal">
+							<div class="sheet-rail">
+								<div class="sheet-code mono">{kit.code}</div>
+								<span class="tag-chip tag-chip--pine">{kit.category}</span>
+								<span class="tag-chip">{kit.stack}</span>
+								<div class="sheet-repo mono">{kit.repoPath}</div>
+							</div>
+
+							<div class="sheet-main">
+								<h2>{kit.name}</h2>
+								<div class="sheet-en mono">{kit.enName}</div>
+								<p class="sheet-summary">{kit.summary}</p>
+
+								<ul class="sheet-highlights">
+									{kit.highlights.map((h) => (
+										<li>{h}</li>
+									))}
+								</ul>
+
+								<div class="sheet-cmd">
+									<code class="mono">{kit.snippet}</code>
+									<button
+										type="button"
+										class="copy-btn mono"
+										data-copy-text={kit.snippet}
+									>
+										复制
+									</button>
+								</div>
+
+								<div class="sheet-actions mono">
+									{kit.articleHref && (
+										<a class="action-primary" href={kit.articleHref}>
+											阅读配套文章：{kit.articleTitle} &rarr;
+										</a>
+									)}
+									<a
+										class="action-secondary"
+										href={kit.githubHref}
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										GitHub 仓库 ↗
+									</a>
+								</div>
+							</div>
+						</article>
+					))
+				}
+			</div>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.tools-shell {
+		padding-top: 3.2rem;
+	}
+	.page-head {
+		padding-bottom: 1.8rem;
+		border-bottom: 1px solid var(--rule-strong);
+		margin-bottom: 2.2rem;
+	}
+	.page-head h1 {
+		font-size: clamp(1.9rem, 3vw, 2.5rem);
+		margin: 0.6rem 0 0.7rem;
+	}
+	.page-lead {
+		max-width: 720px;
+		color: var(--ink-muted);
+		font-size: 0.98rem;
+		margin: 0;
+	}
+	.tools-stack {
+		display: flex;
+		flex-direction: column;
+		gap: 1.4rem;
+	}
+	.tool-sheet {
+		display: grid;
+		grid-template-columns: 240px minmax(0, 1fr);
+		gap: 2.2rem;
+		padding: 1.75rem 1.85rem;
+	}
+	.sheet-rail {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.65rem;
+		border-right: 1px solid var(--rule);
+		padding-right: 1.5rem;
+	}
+	.sheet-code {
+		font-size: 0.85rem;
+		font-weight: 600;
+		letter-spacing: 0.1em;
+		color: var(--accent-terra);
+	}
+	.sheet-repo {
+		margin-top: auto;
+		padding-top: 0.9rem;
+		font-size: 0.73rem;
+		color: var(--ink-faint);
+		word-break: break-all;
+	}
+	.sheet-main h2 {
+		font-size: 1.38rem;
+		margin-bottom: 0.25rem;
+	}
+	.sheet-en {
+		font-size: 0.78rem;
+		color: var(--ink-faint);
+		margin-bottom: 0.95rem;
+	}
+	.sheet-summary {
+		font-size: 0.95rem;
+		line-height: 1.8;
+		color: var(--ink-body);
+		margin-bottom: 1rem;
+	}
+	.sheet-highlights {
+		margin: 0 0 1.2rem;
+		padding-left: 1.25rem;
+		color: var(--ink-muted);
+		font-size: 0.89rem;
+		line-height: 1.7;
+	}
+	.sheet-highlights li {
+		margin-bottom: 0.35rem;
+	}
+	.sheet-highlights li::marker {
+		color: var(--accent-pine);
+	}
+	.sheet-cmd {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		padding: 0.65rem 0.85rem;
+		background: var(--bg-code);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-xs);
+		margin-bottom: 1.15rem;
+	}
+	.sheet-cmd code {
+		font-size: 0.78rem;
+		color: var(--ink-primary);
+		overflow-x: auto;
+		white-space: nowrap;
+	}
+	.copy-btn {
+		appearance: none;
+		border: 1px solid var(--rule);
+		background: var(--bg-surface);
+		color: var(--ink-muted);
+		font-size: 0.7rem;
+		padding: 3px 9px;
+		border-radius: 2px;
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+	.copy-btn:hover,
+	.copy-btn[data-copied='true'] {
+		border-color: var(--accent-pine);
+		color: var(--accent-pine);
+	}
+	.sheet-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 14px 22px;
+		font-size: 0.8rem;
+	}
+	.sheet-actions a {
+		text-decoration: none;
+		font-weight: 500;
+	}
+	.action-secondary {
+		color: var(--ink-muted);
+	}
+	.action-secondary:hover {
+		color: var(--accent-pine);
+	}
+
+	@media (max-width: 840px) {
+		.tool-sheet {
+			grid-template-columns: 1fr;
+			gap: 1.25rem;
+			padding: 1.35rem 1.3rem;
+		}
+		.sheet-rail {
+			border-right: none;
+			border-bottom: 1px solid var(--rule);
+			padding-right: 0;
+			padding-bottom: 1rem;
+			flex-direction: row;
+			flex-wrap: wrap;
+			align-items: center;
+		}
+		.sheet-repo {
+			width: 100%;
+			padding-top: 0.2rem;
+		}
+	}
+</style>

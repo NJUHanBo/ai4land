@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# python & cloudflare local cache
+__pycache__/
+*.pyc
+.wrangler/

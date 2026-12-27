@@ -1,114 +1,329 @@
 ---
-import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { estimateReadingStats } from '../../utils/posts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+const posts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.map((post, idx) => ({
+		...post,
+		indexLabel: String(idx + 1).padStart(2, '0'),
+		stats: estimateReadingStats(post.body),
+	}));
+
+const categories = Array.from(
+	new Set(posts.map((p) => p.data.category).filter((c): c is string => Boolean(c))),
 );
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
+		<BaseHead title={`文章 · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
 		<Header />
-		<main>
-			<section>
-				<ul>
-					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
-									)}
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</section>
+		<main class="container page-shell">
+			<header class="page-head">
+				<span class="eyebrow">ARCHIVE // RESEARCH NOTES</span>
+				<h1>全部文章</h1>
+				<p class="page-lead">
+					聚焦地球科学实证研究中的方法论边界、出图审图规范与 AI 协作硬卡点，尽量做到每篇都能直接复现或照着检查。
+				</p>
+
+				<div class="filter-bar">
+					<div class="filter-pills" role="group" aria-label="按主题筛选">
+						<button type="button" class="filter-btn is-active" data-cat-filter="ALL">
+							全部 ({posts.length})
+						</button>
+						{
+							categories.map((cat) => (
+								<button type="button" class="filter-btn" data-cat-filter={cat}>
+									{cat}
+								</button>
+							))
+						}
+					</div>
+					<input
+						id="blog-filter-input"
+						class="filter-input"
+						type="search"
+						placeholder="快速筛标题或关键词..."
+						aria-label="快速筛标题或关键词"
+					/>
+				</div>
+			</header>
+
+			<ol class="archive-list" id="archive-list">
+				{
+					posts.map((post) => (
+						<li
+							class="archive-row"
+							data-category={post.data.category || ''}
+							data-search={`${post.data.title} ${post.data.description} ${(post.data.tags || []).join(' ')}`.toLowerCase()}
+						>
+							<a class="archive-link" href={`/blog/${post.id}/`}>
+								<div class="archive-meta mono">
+									<span class="archive-num">{post.indexLabel}</span>
+									<FormattedDate date={post.data.pubDate} />
+									<span class="archive-stat">
+										{post.stats.minutes} min · {post.stats.chars.toLocaleString()} 字
+									</span>
+								</div>
+								<div class="archive-main">
+									<div class="archive-top">
+										{post.data.category && (
+											<span class="tag-chip tag-chip--pine">{post.data.category}</span>
+										)}
+										{(post.data.tags || []).map((t) => (
+											<span class="tag-chip">{t}</span>
+										))}
+									</div>
+									<h2 class="archive-title">
+										<span>{post.data.title}</span>
+										<span class="archive-arrow" aria-hidden="true">
+											&rarr;
+										</span>
+									</h2>
+									<p class="archive-desc">{post.data.description}</p>
+								</div>
+							</a>
+						</li>
+					))
+				}
+			</ol>
+			<p id="archive-empty" class="archive-empty" hidden>当前筛选条件下没有匹配的文章。</p>
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.page-shell {
+		padding-top: 3.2rem;
+	}
+	.page-head {
+		padding-bottom: 1.8rem;
+		border-bottom: 1px solid var(--rule-strong);
+		margin-bottom: 0.5rem;
+	}
+	.page-head h1 {
+		font-size: clamp(1.9rem, 3vw, 2.5rem);
+		margin: 0.6rem 0 0.7rem;
+	}
+	.page-lead {
+		max-width: 680px;
+		color: var(--ink-muted);
+		font-size: 0.98rem;
+		margin-bottom: 1.6rem;
+	}
+	.filter-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+	.filter-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.filter-btn {
+		appearance: none;
+		border: 1px solid var(--rule);
+		background: var(--bg-surface);
+		color: var(--ink-muted);
+		font-family: var(--font-sans);
+		font-size: 0.82rem;
+		padding: 5px 12px;
+		border-radius: var(--radius-xs);
+		cursor: pointer;
+		transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+	}
+	.filter-btn:hover {
+		border-color: var(--accent-pine);
+		color: var(--ink-primary);
+	}
+	.filter-btn.is-active {
+		background: var(--accent-pine);
+		border-color: var(--accent-pine);
+		color: #ffffff;
+	}
+	:global(html[data-theme='dark']) .filter-btn.is-active {
+		color: #0b1316;
+		font-weight: 600;
+	}
+	.filter-input {
+		height: 34px;
+		width: 240px;
+		max-width: 100%;
+		padding: 0 11px;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-xs);
+		background: var(--bg-surface);
+		color: var(--ink-primary);
+		font-family: var(--font-sans);
+		font-size: 0.84rem;
+		outline: none;
+	}
+	.filter-input:focus {
+		border-color: var(--accent-pine);
+	}
+
+	.archive-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.archive-row {
+		border-bottom: 1px solid var(--rule);
+	}
+	.archive-link {
+		position: relative;
+		display: grid;
+		grid-template-columns: 210px minmax(0, 1fr);
+		gap: 2rem;
+		padding: 1.9rem 0.6rem 1.9rem 1.1rem;
+		text-decoration: none;
+		color: inherit;
+		transition: background-color 0.2s ease;
+	}
+	.archive-link::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 1.6rem;
+		bottom: 1.6rem;
+		width: 2.5px;
+		background: var(--accent-terra);
+		transform: scaleY(0);
+		transform-origin: top center;
+		transition: transform 0.28s var(--ease-out-expo);
+	}
+	.archive-link:hover {
+		background: var(--accent-pine-soft);
+	}
+	.archive-link:hover::before {
+		transform: scaleY(1);
+	}
+	.archive-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		font-size: 0.8rem;
+		color: var(--ink-muted);
+	}
+	.archive-num {
+		color: var(--accent-terra);
+		font-weight: 600;
+	}
+	.archive-stat {
+		font-size: 0.72rem;
+		color: var(--ink-faint);
+	}
+	.archive-top {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+		margin-bottom: 0.7rem;
+	}
+	.archive-title {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		font-size: 1.38rem;
+		margin-bottom: 0.55rem;
+		transition: color 0.18s ease;
+	}
+	.archive-link:hover .archive-title {
+		color: var(--accent-pine);
+	}
+	.archive-arrow {
+		font-family: var(--font-mono);
+		font-size: 1rem;
+		color: var(--ink-faint);
+		flex-shrink: 0;
+		transition: transform 0.24s var(--ease-out-expo), color 0.18s ease;
+	}
+	.archive-link:hover .archive-arrow {
+		transform: translateX(4px);
+		color: var(--accent-terra);
+	}
+	.archive-desc {
+		margin: 0;
+		font-size: 0.94rem;
+		color: var(--ink-muted);
+		line-height: 1.75;
+	}
+	.archive-empty {
+		padding: 3rem 0;
+		text-align: center;
+		color: var(--ink-muted);
+	}
+
+	@media (max-width: 760px) {
+		.archive-link {
+			grid-template-columns: 1fr;
+			gap: 0.75rem;
+		}
+		.archive-meta {
+			flex-direction: row;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 10px;
+		}
+		.filter-input {
+			width: 100%;
+		}
+	}
+</style>
+
+<script>
+	function initArchiveFilter() {
+		const buttons = document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]');
+		const input = document.getElementById('blog-filter-input') as HTMLInputElement | null;
+		const rows = document.querySelectorAll<HTMLElement>('.archive-row');
+		const empty = document.getElementById('archive-empty');
+		if (!buttons.length || !rows.length) return;
+
+		let activeCat = 'ALL';
+
+		function applyFilter() {
+			const q = (input?.value || '').trim().toLowerCase();
+			let visible = 0;
+			rows.forEach((row) => {
+				const cat = row.dataset.category || '';
+				const hay = row.dataset.search || '';
+				const catMatch = activeCat === 'ALL' || cat === activeCat;
+				const textMatch = !q || hay.includes(q);
+				const show = catMatch && textMatch;
+				row.hidden = !show;
+				if (show) visible++;
+			});
+			if (empty) empty.hidden = visible > 0;
+		}
+
+		buttons.forEach((btn) => {
+			if (btn.dataset.bound === '1') return;
+			btn.dataset.bound = '1';
+			btn.addEventListener('click', () => {
+				activeCat = btn.dataset.catFilter || 'ALL';
+				buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+				applyFilter();
+			});
+		});
+
+		if (input && input.dataset.bound !== '1') {
+			input.dataset.bound = '1';
+			input.addEventListener('input', applyFilter);
+		}
+	}
+
+	document.addEventListener('astro:page-load', initArchiveFilter);
+</script>

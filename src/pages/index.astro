@@ -1,49 +1,828 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import TopoHeroCanvas from '../components/TopoHeroCanvas.astro';
+import { GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { KITS } from '../data/kits';
+import { estimateReadingStats } from '../utils/posts';
+
+const posts = (await getCollection('blog'))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.map((post, idx) => ({
+		...post,
+		indexLabel: String(idx + 1).padStart(2, '0'),
+		stats: estimateReadingStats(post.body),
+	}));
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This template
-				serves as a lightweight, minimally-styled starting point for anyone looking to build a personal
-				website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to
-				<a href="https://docs.astro.build/">read the docs</a>
-				or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a>
-				by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+			<!-- 全宽实时地形测绘首屏 -->
+			<section id="hero-stage" class="hero-stage">
+				<TopoHeroCanvas />
+				<div class="hero-vignette" aria-hidden="true"></div>
+
+				<div class="container hero-content">
+					<div class="hero-grid">
+						<div class="hero-left">
+							<div class="eyebrow">EARTH &amp; LAND-SYSTEM SCIENCE · NANJING</div>
+							<h1 class="hero-title">
+								地球科学、空间因果<br />
+								与可复现 AI 科研工作流
+							</h1>
+							<p class="hero-affil">
+								<span class="status-dot" aria-hidden="true"></span>
+								韩博 · 南京大学地理与海洋科学学院科研人员
+							</p>
+							<div class="hero-cta">
+								<a class="btn btn-primary" href="/blog">
+									阅读研究笔记
+									<span aria-hidden="true">&rarr;</span>
+								</a>
+								<a class="btn btn-secondary" href="/tools">开源工具包</a>
+								<a
+									class="btn btn-ghost mono"
+									href={GITHUB_URL}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									GitHub ↗
+								</a>
+							</div>
+						</div>
+
+						<div class="hero-right">
+							<div class="bio-card">
+								<div class="bio-card__head">
+									<span class="mono bio-card__code">FIELD BRIEF // 00</span>
+									<div class="lang-switch" role="tablist" aria-label="简介语言切换">
+										<button type="button" class="lang-btn is-active" data-bio-lang="zh" role="tab" aria-selected="true">中文</button>
+										<button type="button" class="lang-btn" data-bio-lang="en" role="tab" aria-selected="false">EN</button>
+									</div>
+								</div>
+
+								<div class="bio-panel" data-bio-panel="zh">
+									<p>
+										长期研究土地系统科学、空间因果推断、农业景观演化与生物多样性保护。这个站点用来把日常科研里真正跑通的开源脚本、地学出图规范、数据防错检查单，以及用 AI 辅助实证研究时踩过的坑，脱敏整理成同行和研究生拿去就能用的文章与代码。
+									</p>
+								</div>
+
+								<div class="bio-panel" data-bio-panel="en" hidden>
+									<p class="bio-en">
+										Han Bo — Researcher at the School of Geography and Ocean Science, Nanjing
+										University (former visiting researcher at the University of Cambridge). Open
+										workflows, reproducible geospatial verification tools, and honest notes on using
+										AI agents responsibly in Earth and land-system science.
+									</p>
+								</div>
+
+								<div class="bio-tags">
+									<span class="tag-chip tag-chip--pine">土地系统科学</span>
+									<span class="tag-chip">空间因果推断</span>
+									<span class="tag-chip">地学制图</span>
+									<span class="tag-chip">科研硬卡点</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- 实时地形遥测仪器条 -->
+				<div class="topo-hud">
+					<div class="container hud-inner">
+						<div class="hud-metrics mono">
+							<div class="hud-cell">
+								<span class="hud-key">LAT</span>
+								<span id="hud-lat" class="hud-val">32.1184°N</span>
+							</div>
+							<div class="hud-cell">
+								<span class="hud-key">LON</span>
+								<span id="hud-lon" class="hud-val">118.9586°E</span>
+							</div>
+							<div class="hud-cell">
+								<span class="hud-key">ELEV</span>
+								<span id="hud-elev" class="hud-val hud-val--terra">142.0 m</span>
+							</div>
+							<div class="hud-cell">
+								<span class="hud-key">SLOPE</span>
+								<span id="hud-slope" class="hud-val">5.2° NE</span>
+							</div>
+						</div>
+
+						<div class="hud-profile">
+							<span class="hud-key mono">PROFILE</span>
+							<canvas id="topo-sparkline" width="128" height="26" aria-hidden="true"></canvas>
+						</div>
+
+						<div class="hud-hint mono">移动光标探测等高线 · 点击发射扫描波</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 01 / 最新文章：期刊编目式不对称双栏 -->
+			<section class="home-section container reveal">
+				<div class="asymmetric-band">
+					<aside class="band-rail">
+						<span class="eyebrow">01 / RESEARCH NOTES</span>
+						<h2 class="band-title">最新文章</h2>
+						<p class="band-note">
+							聚焦地球科学实证研究中的方法论边界、审图规范与 AI 协作硬卡点，尽量做到每篇都能直接复现或照单核查。
+						</p>
+						<a class="rail-link mono" href="/blog">全部文章 ({posts.length}) &rarr;</a>
+					</aside>
+
+					<ol class="catalog-list">
+						{
+							posts.map((post) => (
+								<li class="catalog-item">
+									<a class="catalog-link" href={`/blog/${post.id}/`}>
+										<div class="catalog-meta mono">
+											<span class="catalog-num">{post.indexLabel}</span>
+											<FormattedDate date={post.data.pubDate} />
+											<span class="catalog-read">{post.stats.minutes} min read</span>
+											{post.data.category && (
+												<span class="tag-chip tag-chip--pine">{post.data.category}</span>
+											)}
+										</div>
+										<div class="catalog-body">
+											<h3 class="catalog-title">
+												<span>{post.data.title}</span>
+												<span class="catalog-arrow" aria-hidden="true">
+													&rarr;
+												</span>
+											</h3>
+											<p class="catalog-desc">{post.data.description}</p>
+										</div>
+									</a>
+								</li>
+							))
+						}
+					</ol>
+				</div>
+			</section>
+
+			<!-- 02 / 开源工具：两列规格铭牌网格 -->
+			<section class="home-section container reveal">
+				<div class="section-bar">
+					<div>
+						<span class="eyebrow">02 / OPEN-SOURCE KITS</span>
+						<h2 class="band-title">开源工具与科研模板</h2>
+					</div>
+					<a class="rail-link mono" href="/tools">查看全部说明与用法 &rarr;</a>
+				</div>
+
+				<div class="kits-grid">
+					{
+						KITS.map((kit) => (
+							<article class="spec-card kit-card">
+								<div class="kit-head">
+									<span class="kit-code mono">{kit.code}</span>
+									<span class="tag-chip">{kit.stack}</span>
+								</div>
+								<h3 class="kit-title">{kit.name}</h3>
+								<div class="kit-en mono">{kit.enName}</div>
+								<p class="kit-summary">{kit.summary}</p>
+
+								<div class="kit-path-bar">
+									<code class="mono">{kit.repoPath}</code>
+									<button
+										type="button"
+										class="copy-mini mono"
+										data-copy-text={kit.snippet}
+										title="复制运行命令"
+									>
+										复制命令
+									</button>
+								</div>
+
+								<div class="kit-links mono">
+									{kit.articleHref && (
+										<a href={kit.articleHref}>原理与实操 &rarr;</a>
+									)}
+									<a href={kit.githubHref} target="_blank" rel="noopener noreferrer">
+										GitHub ↗
+									</a>
+								</div>
+							</article>
+						))
+					}
+				</div>
+			</section>
+
+			<!-- 03 / 方法底线：三栏细线索引条 -->
+			<section class="home-section container reveal">
+				<div class="principles-box">
+					<div class="principle-col">
+						<span class="mono principle-idx">I · CAUSAL HONESTY</span>
+						<h3>先划红线，再借速度</h3>
+						<p>
+							观测数据的因果推断绝不交由黑盒循环刷显著性；把自动迭代反转成「过夜找茬器」，专找方法的失效边界。
+						</p>
+					</div>
+					<div class="principle-col">
+						<span class="mono principle-idx">II · CARTOGRAPHIC CLARITY</span>
+						<h3>三层分工，一图一事</h3>
+						<p>
+							数据处理与画图脚本硬拆开，前景最多两组色相，全国地图严守投影与国界合规，定稿前按真实印刷尺寸肉眼核验。
+						</p>
+					</div>
+					<div class="principle-col">
+						<span class="mono principle-idx">III · DETERMINISTIC GATES</span>
+						<h3>把纪律写进程序卡点</h3>
+						<p>
+							靠口头提醒模型总会漏网；用零依赖守恒检查、只读基准锁和文稿数字防漂移脚本，让硬核校验在每次改动后自动触发。
+						</p>
+					</div>
+				</div>
+			</section>
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	/* Hero 测绘舞台 */
+	.hero-stage {
+		position: relative;
+		border-bottom: 1px solid var(--rule);
+		background: var(--bg-paper);
+		overflow: hidden;
+	}
+	.hero-vignette {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		pointer-events: none;
+		background: linear-gradient(
+			95deg,
+			rgba(248, 247, 244, 0.52) 0%,
+			rgba(248, 247, 244, 0.28) 42%,
+			rgba(248, 247, 244, 0.02) 100%
+		);
+	}
+	:global(html[data-theme='dark']) .hero-vignette {
+		background: linear-gradient(
+			95deg,
+			rgba(14, 20, 24, 0.56) 0%,
+			rgba(14, 20, 24, 0.32) 42%,
+			rgba(14, 20, 24, 0.04) 100%
+		);
+	}
+	.hero-content {
+		position: relative;
+		z-index: 2;
+		padding-top: 4.5rem;
+		padding-bottom: 3.6rem;
+	}
+	.hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.92fr);
+		gap: 3rem;
+		align-items: center;
+	}
+	.hero-title {
+		margin-top: 1rem;
+		font-size: clamp(2.05rem, 3.6vw, 3rem);
+		line-height: 1.22;
+		letter-spacing: -0.02em;
+	}
+	.hero-affil {
+		margin: 1.25rem 0 1.85rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		font-size: 0.96rem;
+		color: var(--ink-muted);
+	}
+	.status-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--accent-pine);
+		box-shadow: 0 0 0 4px var(--accent-pine-soft);
+		flex-shrink: 0;
+	}
+	.hero-cta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+	}
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		height: 40px;
+		padding: 0 18px;
+		font-size: 0.9rem;
+		font-weight: 500;
+		border-radius: var(--radius-sm);
+		text-decoration: none;
+		border: 1px solid transparent;
+		transition:
+			background-color 0.18s ease,
+			border-color 0.18s ease,
+			color 0.18s ease,
+			transform 0.2s var(--ease-out-expo);
+	}
+	.btn:hover {
+		transform: translateY(-1px);
+	}
+	.btn-primary {
+		background: var(--accent-pine);
+		color: #ffffff;
+	}
+	.btn-primary:hover {
+		background: var(--accent-pine-hover);
+		color: #ffffff;
+	}
+	:global(html[data-theme='dark']) .btn-primary {
+		color: #0b1316;
+		font-weight: 600;
+	}
+	.btn-secondary {
+		background: var(--bg-surface);
+		border-color: var(--rule-strong);
+		color: var(--ink-primary);
+	}
+	.btn-secondary:hover {
+		border-color: var(--accent-pine);
+		color: var(--accent-pine);
+	}
+	.btn-ghost {
+		padding: 0 12px;
+		font-size: 0.82rem;
+		color: var(--ink-muted);
+	}
+	.btn-ghost:hover {
+		color: var(--accent-pine);
+	}
+
+	/* 右侧磨砂纸面简介卡片 */
+	.bio-card {
+		background: var(--bg-glass);
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-sm);
+		padding: 1.45rem 1.55rem;
+	}
+	.bio-card__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-bottom: 0.85rem;
+		margin-bottom: 1rem;
+		border-bottom: 1px solid var(--rule);
+	}
+	.bio-card__code {
+		font-size: 0.72rem;
+		letter-spacing: 0.1em;
+		color: var(--ink-faint);
+	}
+	.lang-switch {
+		display: inline-flex;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-xs);
+		overflow: hidden;
+	}
+	.lang-btn {
+		appearance: none;
+		border: none;
+		background: transparent;
+		color: var(--ink-muted);
+		font-family: var(--font-mono);
+		font-size: 0.7rem;
+		padding: 3px 9px;
+		cursor: pointer;
+		transition: background-color 0.15s ease, color 0.15s ease;
+	}
+	.lang-btn.is-active {
+		background: var(--accent-pine);
+		color: #ffffff;
+	}
+	:global(html[data-theme='dark']) .lang-btn.is-active {
+		color: #0b1316;
+		font-weight: 600;
+	}
+	.bio-panel p {
+		font-size: 0.94rem;
+		line-height: 1.82;
+		color: var(--ink-body);
+		margin-bottom: 1.15rem;
+	}
+	.bio-en {
+		font-family: var(--font-serif);
+		font-size: 1rem !important;
+		line-height: 1.68 !important;
+	}
+	.bio-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+
+	/* 底部地形遥测仪器条 */
+	.topo-hud {
+		position: relative;
+		z-index: 2;
+		border-top: 1px solid var(--rule);
+		background: var(--bg-glass);
+		backdrop-filter: blur(8px);
+		-webkit-backdrop-filter: blur(8px);
+	}
+	.hud-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 18px;
+		min-height: 44px;
+		padding-top: 6px;
+		padding-bottom: 6px;
+		flex-wrap: wrap;
+	}
+	.hud-metrics {
+		display: flex;
+		align-items: center;
+		gap: 20px;
+		flex-wrap: wrap;
+	}
+	.hud-cell {
+		display: inline-flex;
+		align-items: baseline;
+		gap: 7px;
+	}
+	.hud-key {
+		font-size: 0.67rem;
+		letter-spacing: 0.08em;
+		color: var(--ink-faint);
+	}
+	.hud-val {
+		font-size: 0.78rem;
+		color: var(--ink-primary);
+		min-width: 72px;
+	}
+	.hud-val--terra {
+		color: var(--accent-terra);
+		font-weight: 600;
+	}
+	.hud-profile {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+	}
+	#topo-sparkline {
+		width: 128px;
+		height: 26px;
+		display: block;
+		border-bottom: 1px solid var(--rule);
+	}
+	.hud-hint {
+		font-size: 0.7rem;
+		color: var(--ink-faint);
+		letter-spacing: 0.02em;
+	}
+
+	/* 通用版块间距 */
+	.home-section {
+		margin-top: 4.8rem;
+	}
+
+	/* 01 不对称期刊目录 */
+	.asymmetric-band {
+		display: grid;
+		grid-template-columns: 300px minmax(0, 1fr);
+		gap: 3.5rem;
+		align-items: start;
+	}
+	.band-rail {
+		position: sticky;
+		top: calc(var(--header-h) + 28px);
+	}
+	.band-title {
+		font-size: 1.7rem;
+		margin: 0.55rem 0 0.75rem;
+	}
+	.band-note {
+		font-size: 0.9rem;
+		color: var(--ink-muted);
+		line-height: 1.75;
+		margin-bottom: 1.25rem;
+	}
+	.rail-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		font-size: 0.82rem;
+		text-decoration: none;
+		color: var(--accent-pine);
+		font-weight: 500;
+	}
+	.rail-link:hover {
+		color: var(--accent-terra);
+	}
+
+	.catalog-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--rule-strong);
+	}
+	.catalog-item {
+		border-bottom: 1px solid var(--rule);
+	}
+	.catalog-link {
+		position: relative;
+		display: grid;
+		grid-template-columns: 165px minmax(0, 1fr);
+		gap: 1.5rem;
+		padding: 1.65rem 0.5rem 1.65rem 1rem;
+		text-decoration: none;
+		color: inherit;
+		transition: background-color 0.2s ease;
+	}
+	.catalog-link::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 1.4rem;
+		bottom: 1.4rem;
+		width: 2.5px;
+		background: var(--accent-terra);
+		transform: scaleY(0);
+		transform-origin: top center;
+		transition: transform 0.28s var(--ease-out-expo);
+	}
+	.catalog-link:hover {
+		background: var(--accent-pine-soft);
+	}
+	.catalog-link:hover::before {
+		transform: scaleY(1);
+	}
+	.catalog-meta {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 6px;
+		font-size: 0.78rem;
+		color: var(--ink-muted);
+	}
+	.catalog-num {
+		font-size: 0.72rem;
+		color: var(--accent-terra);
+		font-weight: 600;
+	}
+	.catalog-read {
+		font-size: 0.72rem;
+		color: var(--ink-faint);
+	}
+	.catalog-title {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 12px;
+		font-size: 1.28rem;
+		line-height: 1.38;
+		margin-bottom: 0.55rem;
+		color: var(--ink-primary);
+		transition: color 0.18s ease;
+	}
+	.catalog-link:hover .catalog-title {
+		color: var(--accent-pine);
+	}
+	.catalog-arrow {
+		font-family: var(--font-mono);
+		font-size: 1rem;
+		color: var(--ink-faint);
+		flex-shrink: 0;
+		transition: transform 0.24s var(--ease-out-expo), color 0.18s ease;
+	}
+	.catalog-link:hover .catalog-arrow {
+		transform: translateX(4px);
+		color: var(--accent-terra);
+	}
+	.catalog-desc {
+		margin: 0;
+		font-size: 0.92rem;
+		color: var(--ink-muted);
+		line-height: 1.72;
+	}
+
+	/* 02 开源工具两列网格 */
+	.section-bar {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1.8rem;
+		padding-bottom: 1rem;
+		border-bottom: 1px solid var(--rule);
+		flex-wrap: wrap;
+	}
+	.section-bar .band-title {
+		margin-bottom: 0;
+	}
+	.kits-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+	}
+	.kit-card {
+		display: flex;
+		flex-direction: column;
+		padding: 1.45rem 1.5rem;
+	}
+	.kit-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		margin-bottom: 0.9rem;
+	}
+	.kit-code {
+		font-size: 0.76rem;
+		font-weight: 600;
+		color: var(--accent-terra);
+		letter-spacing: 0.08em;
+	}
+	.kit-title {
+		font-size: 1.18rem;
+		margin-bottom: 0.25rem;
+	}
+	.kit-en {
+		font-size: 0.74rem;
+		color: var(--ink-faint);
+		margin-bottom: 0.85rem;
+	}
+	.kit-summary {
+		font-size: 0.9rem;
+		line-height: 1.72;
+		color: var(--ink-muted);
+		margin-bottom: 1.15rem;
+		flex: 1;
+	}
+	.kit-path-bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+		padding: 0.45rem 0.7rem;
+		background: var(--bg-paper);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-xs);
+		margin-bottom: 1rem;
+	}
+	.kit-path-bar code {
+		font-size: 0.74rem;
+		color: var(--ink-primary);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.copy-mini {
+		appearance: none;
+		border: 1px solid var(--rule);
+		background: var(--bg-surface);
+		color: var(--ink-muted);
+		font-size: 0.68rem;
+		padding: 2px 7px;
+		border-radius: 2px;
+		cursor: pointer;
+		flex-shrink: 0;
+		transition: border-color 0.16s ease, color 0.16s ease;
+	}
+	.copy-mini:hover,
+	.copy-mini[data-copied='true'] {
+		border-color: var(--accent-pine);
+		color: var(--accent-pine);
+	}
+	.kit-links {
+		display: flex;
+		align-items: center;
+		gap: 16px;
+		font-size: 0.78rem;
+	}
+	.kit-links a {
+		text-decoration: none;
+		font-weight: 500;
+	}
+
+	/* 03 原则条 */
+	.principles-box {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		border-top: 1px solid var(--rule-strong);
+		border-bottom: 1px solid var(--rule);
+	}
+	.principle-col {
+		padding: 1.8rem 1.6rem;
+		border-right: 1px solid var(--rule);
+	}
+	.principle-col:first-child {
+		padding-left: 0;
+	}
+	.principle-col:last-child {
+		border-right: none;
+		padding-right: 0;
+	}
+	.principle-idx {
+		display: block;
+		font-size: 0.7rem;
+		letter-spacing: 0.1em;
+		color: var(--accent-pine);
+		margin-bottom: 0.6rem;
+	}
+	.principle-col h3 {
+		font-size: 1.12rem;
+		margin-bottom: 0.55rem;
+	}
+	.principle-col p {
+		margin: 0;
+		font-size: 0.88rem;
+		color: var(--ink-muted);
+		line-height: 1.72;
+	}
+
+	/* 响应式 */
+	@media (max-width: 980px) {
+		.hero-grid {
+			grid-template-columns: 1fr;
+			gap: 2rem;
+		}
+		.asymmetric-band {
+			grid-template-columns: 1fr;
+			gap: 1.8rem;
+		}
+		.band-rail {
+			position: static;
+		}
+		.hud-hint {
+			display: none;
+		}
+	}
+	@media (max-width: 760px) {
+		.hero-content {
+			padding-top: 2.8rem;
+			padding-bottom: 2.4rem;
+		}
+		.catalog-link {
+			grid-template-columns: 1fr;
+			gap: 0.6rem;
+			padding-left: 0.75rem;
+		}
+		.catalog-meta {
+			flex-direction: row;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 10px;
+		}
+		.kits-grid,
+		.principles-box {
+			grid-template-columns: 1fr;
+		}
+		.principle-col {
+			border-right: none;
+			border-bottom: 1px solid var(--rule);
+			padding: 1.35rem 0;
+		}
+		.principle-col:last-child {
+			border-bottom: none;
+		}
+		.hud-profile {
+			display: none;
+		}
+	}
+</style>
+
+<script>
+	function bindBioLangTabs() {
+		const btns = document.querySelectorAll<HTMLButtonElement>('[data-bio-lang]');
+		const panels = document.querySelectorAll<HTMLElement>('[data-bio-panel]');
+		if (!btns.length) return;
+		btns.forEach((btn) => {
+			if (btn.dataset.bound === '1') return;
+			btn.dataset.bound = '1';
+			btn.addEventListener('click', () => {
+				const lang = btn.dataset.bioLang;
+				btns.forEach((b) => {
+					const active = b.dataset.bioLang === lang;
+					b.classList.toggle('is-active', active);
+					b.setAttribute('aria-selected', String(active));
+				});
+				panels.forEach((p) => {
+					p.hidden = p.dataset.bioPanel !== lang;
+				});
+			});
+		});
+	}
+	document.addEventListener('astro:page-load', bindBioLangTabs);
+</script>

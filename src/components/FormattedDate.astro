@@ -1,4 +1,6 @@
 ---
+import { formatIsoDate } from '../utils/posts';
+
 interface Props {
 	date: Date;
 }
@@ -6,12 +8,12 @@ interface Props {
 const { date } = Astro.props;
 ---
 
-<time datetime={date.toISOString()}>
-	{
-		date.toLocaleDateString('en-us', {
-			year: 'numeric',
-			month: 'short',
-			day: 'numeric',
-		})
+<time datetime={date.toISOString()} class="mono-date">{formatIsoDate(date)}</time>
+
+<style>
+	.mono-date {
+		font-family: var(--font-mono);
+		font-variant-numeric: tabular-nums;
+		letter-spacing: 0.02em;
 	}
-</time>
+</style>

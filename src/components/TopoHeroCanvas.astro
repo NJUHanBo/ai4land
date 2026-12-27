@@ -1,0 +1,628 @@
+---
+/* 实时程序化地形等高线场（2D 梯度噪声 fBM + 实时 Marching Squares 等值线提取 + 交互式高程切片与扫描波） */
+---
+
+<div class="topo-stage-bg" aria-hidden="true">
+	<canvas id="topo-hero-canvas" class="topo-canvas"></canvas>
+</div>
+
+<style>
+	.topo-stage-bg {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+		z-index: 0;
+	}
+	.topo-canvas {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+</style>
+
+<script>
+	interface Pulse {
+		x: number;
+		y: number;
+		start: number;
+		maxR: number;
+	}
+
+	function setupTopoCanvas() {
+		const canvas = document.getElementById('topo-hero-canvas') as HTMLCanvasElement | null;
+		const hero = document.getElementById('hero-stage') as HTMLElement | null;
+		if (!canvas || !hero) return;
+		if (canvas.dataset.topoInit === '1') return;
+		canvas.dataset.topoInit = '1';
+
+		const ctx = canvas.getContext('2d');
+		if (!ctx) return;
+
+		// HUD 遥测元素
+		const hudLat = document.getElementById('hud-lat');
+		const hudLon = document.getElementById('hud-lon');
+		const hudElev = document.getElementById('hud-elev');
+		const hudSlope = document.getElementById('hud-slope');
+		const sparkCanvas = document.getElementById('topo-sparkline') as HTMLCanvasElement | null;
+		const sparkCtx = sparkCanvas ? sparkCanvas.getContext('2d') : null;
+
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		// 确定性伪随机置换表，保证每次进入都是优雅连贯的山脊地形
+		const perm = new Uint8Array(512);
+		const pInit = new Uint8Array(256);
+		for (let i = 0; i < 256; i++) pInit[i] = i;
+		let seed = 32118;
+		for (let i = 255; i > 0; i--) {
+			seed = (seed * 16807) % 2147483647;
+			const j = seed % (i + 1);
+			const tmp = pInit[i];
+			pInit[i] = pInit[j];
+			pInit[j] = tmp;
+		}
+		for (let i = 0; i < 512; i++) perm[i] = pInit[i & 255];
+
+		const grad2: [number, number][] = [
+			[1, 1],
+			[-1, 1],
+			[1, -1],
+			[-1, -1],
+			[1, 0],
+			[-1, 0],
+			[0, 1],
+			[0, -1],
+		];
+
+		function fade(t: number): number {
+			return t * t * t * (t * (t * 6 - 15) + 10);
+		}
+
+		function lerp(a: number, b: number, t: number): number {
+			return a + t * (b - a);
+		}
+
+		function noise2D(x: number, y: number): number {
+			const X = Math.floor(x) & 255;
+			const Y = Math.floor(y) & 255;
+			const xf = x - Math.floor(x);
+			const yf = y - Math.floor(y);
+			const u = fade(xf);
+			const v = fade(yf);
+
+			const g00 = grad2[perm[perm[X] + Y] & 7];
+			const g10 = grad2[perm[perm[X + 1] + Y] & 7];
+			const g01 = grad2[perm[perm[X] + Y + 1] & 7];
+			const g11 = grad2[perm[perm[X + 1] + Y + 1] & 7];
+
+			const n00 = g00[0] * xf + g00[1] * yf;
+			const n10 = g10[0] * (xf - 1) + g10[1] * yf;
+			const n01 = g01[0] * xf + g01[1] * (yf - 1);
+			const n11 = g11[0] * (xf - 1) + g11[1] * (yf - 1);
+
+			return lerp(lerp(n00, n10, u), lerp(n01, n11, u), v);
+		}
+
+		// 多八度 fBM + 双山脊高程模型（输出范围约 20m ~ 240m）
+		function elevationAt(nx: number, ny: number, phase: number): number {
+			const sx = nx * 2.75 + phase * 0.42;
+			const sy = ny * 1.95 - phase * 0.24;
+
+			let val = 0;
+			let amp = 0.54;
+			let freq = 1.0;
+			for (let o = 0; o < 3; o++) {
+				val += amp * noise2D(sx * freq, sy * freq);
+				freq *= 2.08;
+				amp *= 0.48;
+			}
+
+			// 两个柔和地形主脊，使画面构图具有自然山谷与峰顶走势
+			const d1 = (nx - 0.74) ** 2 * 3.1 + (ny - 0.42) ** 2 * 5.2;
+			const d2 = (nx - 0.22) ** 2 * 4.4 + (ny - 0.78) ** 2 * 5.8;
+			const ridge = 0.48 * Math.exp(-d1) + 0.34 * Math.exp(-d2);
+
+			const normalized = Math.max(0, Math.min(1, 0.46 + val * 0.58 + ridge * 0.45));
+			return 20 + normalized * 220;
+		}
+
+		let width = 0;
+		let height = 0;
+		let dpr = 1;
+		let cols = 76;
+		let rows = 40;
+		let grid = new Float32Array((cols + 1) * (rows + 1));
+
+		const pointer = { active: false, x: 0, y: 0, nx: 0.68, ny: 0.46, tx: 0.68, ty: 0.46 };
+		const pulses: Pulse[] = [];
+
+		function readPalette() {
+			const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+			if (dark) {
+				return {
+					gridLine: 'rgba(147, 160, 170, 0.09)',
+					contourMinor: 'rgba(147, 160, 170, 0.22)',
+					contourMajor: 'rgba(76, 184, 153, 0.52)',
+					contourLabel: 'rgba(76, 184, 153, 0.85)',
+					hoverLine: 'rgba(226, 126, 81, 0.95)',
+					hoverGlow: 'rgba(226, 126, 81, 0.36)',
+					crosshair: 'rgba(226, 126, 81, 0.55)',
+					pulseStroke: 'rgba(76, 184, 153, 0.72)',
+					sparkLine: '#4cb899',
+					sparkFill: 'rgba(76, 184, 153, 0.16)',
+					sparkMarker: '#e27e51',
+					labelBg: 'rgba(14, 20, 24, 0.88)',
+				};
+			}
+			return {
+				gridLine: 'rgba(92, 101, 109, 0.095)',
+				contourMinor: 'rgba(92, 101, 109, 0.24)',
+				contourMajor: 'rgba(27, 94, 74, 0.48)',
+				contourLabel: 'rgba(27, 94, 74, 0.84)',
+				hoverLine: 'rgba(180, 83, 42, 0.92)',
+				hoverGlow: 'rgba(180, 83, 42, 0.26)',
+				crosshair: 'rgba(180, 83, 42, 0.52)',
+				pulseStroke: 'rgba(27, 94, 74, 0.62)',
+				sparkLine: '#1b5e4a',
+				sparkFill: 'rgba(27, 94, 74, 0.14)',
+				sparkMarker: '#b4532a',
+				labelBg: 'rgba(248, 247, 244, 0.9)',
+			};
+		}
+
+		let palette = readPalette();
+
+		function resize() {
+			const rect = hero!.getBoundingClientRect();
+			width = Math.max(320, Math.floor(rect.width));
+			height = Math.max(320, Math.floor(rect.height));
+			dpr = Math.min(window.devicePixelRatio || 1, 2);
+			canvas!.width = Math.floor(width * dpr);
+			canvas!.height = Math.floor(height * dpr);
+			ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+			cols = Math.max(46, Math.min(84, Math.floor(width / 15)));
+			rows = Math.max(26, Math.min(46, Math.floor(height / 15)));
+			grid = new Float32Array((cols + 1) * (rows + 1));
+
+			if (sparkCanvas && sparkCtx) {
+				const sw = 128;
+				const sh = 26;
+				sparkCanvas.width = Math.floor(sw * dpr);
+				sparkCanvas.height = Math.floor(sh * dpr);
+				sparkCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+			}
+		}
+
+		function interp(a: number, b: number, iso: number): number {
+			const d = b - a;
+			if (Math.abs(d) < 1e-6) return 0.5;
+			return Math.max(0, Math.min(1, (iso - a) / d));
+		}
+
+		function traceIsoSegments(
+			iso: number,
+			dx: number,
+			dy: number,
+			recordLabel: boolean,
+		): { lx: number; ly: number } | null {
+			let labelPos: { lx: number; ly: number } | null = null;
+			const stride = cols + 1;
+			ctx!.beginPath();
+
+			for (let r = 0; r < rows; r++) {
+				const y = r * dy;
+				const rowOff = r * stride;
+				const nextOff = (r + 1) * stride;
+
+				for (let c = 0; c < cols; c++) {
+					const v0 = grid[rowOff + c];
+					const v1 = grid[rowOff + c + 1];
+					const v2 = grid[nextOff + c + 1];
+					const v3 = grid[nextOff + c];
+
+					const mask =
+						(v0 >= iso ? 8 : 0) |
+						(v1 >= iso ? 4 : 0) |
+						(v2 >= iso ? 2 : 0) |
+						(v3 >= iso ? 1 : 0);
+
+					if (mask === 0 || mask === 15) continue;
+
+					const x = c * dx;
+					const tx = x + interp(v0, v1, iso) * dx;
+					const ty = y;
+					const rx = x + dx;
+					const ry = y + interp(v1, v2, iso) * dy;
+					const bx = x + interp(v3, v2, iso) * dx;
+					const by = y + dy;
+					const lx = x;
+					const ly = y + interp(v0, v3, iso) * dy;
+
+					const seg = (x1: number, y1: number, x2: number, y2: number) => {
+						ctx!.moveTo(x1, y1);
+						ctx!.lineTo(x2, y2);
+						if (
+							recordLabel &&
+							!labelPos &&
+							x1 > width * 0.56 &&
+							x1 < width * 0.91 &&
+							y1 > height * 0.14 &&
+							y1 < height * 0.8
+						) {
+							labelPos = { lx: (x1 + x2) * 0.5, ly: (y1 + y2) * 0.5 };
+						}
+					};
+
+					switch (mask) {
+						case 1:
+						case 14:
+							seg(lx, ly, bx, by);
+							break;
+						case 2:
+						case 13:
+							seg(bx, by, rx, ry);
+							break;
+						case 3:
+						case 12:
+							seg(lx, ly, rx, ry);
+							break;
+						case 4:
+						case 11:
+							seg(tx, ty, rx, ry);
+							break;
+						case 5: {
+							const center = (v0 + v1 + v2 + v3) * 0.25;
+							if (center >= iso) {
+								seg(lx, ly, tx, ty);
+								seg(bx, by, rx, ry);
+							} else {
+								seg(lx, ly, bx, by);
+								seg(tx, ty, rx, ry);
+							}
+							break;
+						}
+						case 6:
+						case 9:
+							seg(tx, ty, bx, by);
+							break;
+						case 7:
+						case 8:
+							seg(lx, ly, tx, ty);
+							break;
+						case 10: {
+							const center = (v0 + v1 + v2 + v3) * 0.25;
+							if (center >= iso) {
+								seg(lx, ly, bx, by);
+								seg(tx, ty, rx, ry);
+							} else {
+								seg(lx, ly, tx, ty);
+								seg(bx, by, rx, ry);
+							}
+							break;
+						}
+					}
+				}
+			}
+			ctx!.stroke();
+			return labelPos;
+		}
+
+		function aspectCardinal(dxVal: number, dyVal: number): string {
+			const dirs = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+			const ang = (Math.atan2(dyVal, dxVal) * 180) / Math.PI;
+			const idx = Math.round(((ang + 360) % 360) / 45) % 8;
+			return dirs[idx];
+		}
+
+		function updateTelemetry(phase: number) {
+			const nx = pointer.nx;
+			const ny = pointer.ny;
+			const z = elevationAt(nx, ny, phase);
+			const eps = 0.008;
+			const dzdx = (elevationAt(nx + eps, ny, phase) - elevationAt(nx - eps, ny, phase)) / (2 * eps * 1100);
+			const dzdy = (elevationAt(nx, ny + eps, phase) - elevationAt(nx, ny - eps, phase)) / (2 * eps * 720);
+			const slopeDeg = (Math.atan(Math.hypot(dzdx, dzdy)) * 180) / Math.PI;
+			const aspect = aspectCardinal(dzdx, dzdy);
+
+			// 坐标锚定南京大学仙林校区附近
+			const lat = 32.104 + (1 - ny) * 0.032;
+			const lon = 118.936 + nx * 0.048;
+
+			if (hudLat) hudLat.textContent = `${lat.toFixed(4)}°N`;
+			if (hudLon) hudLon.textContent = `${lon.toFixed(4)}°E`;
+			if (hudElev) hudElev.textContent = `${z.toFixed(1)} m`;
+			if (hudSlope) hudSlope.textContent = `${slopeDeg.toFixed(1)}° ${aspect}`;
+
+			// 绘制实时纬度高程剖面线
+			if (sparkCanvas && sparkCtx) {
+				const sw = 128;
+				const sh = 26;
+				sparkCtx.clearRect(0, 0, sw, sh);
+
+				const samples = 42;
+				sparkCtx.beginPath();
+				for (let i = 0; i <= samples; i++) {
+					const sx = (i / samples) * sw;
+					const sz = elevationAt(i / samples, ny, phase);
+					const sy = sh - 3 - ((sz - 20) / 220) * (sh - 7);
+					if (i === 0) sparkCtx.moveTo(sx, sy);
+					else sparkCtx.lineTo(sx, sy);
+				}
+				sparkCtx.strokeStyle = palette.sparkLine;
+				sparkCtx.lineWidth = 1.35;
+				sparkCtx.stroke();
+
+				sparkCtx.lineTo(sw, sh);
+				sparkCtx.lineTo(0, sh);
+				sparkCtx.closePath();
+				sparkCtx.fillStyle = palette.sparkFill;
+				sparkCtx.fill();
+
+				// 当前探测点高亮
+				const mx = nx * sw;
+				const my = sh - 3 - ((z - 20) / 220) * (sh - 7);
+				sparkCtx.beginPath();
+				sparkCtx.arc(mx, my, 2.6, 0, Math.PI * 2);
+				sparkCtx.fillStyle = palette.sparkMarker;
+				sparkCtx.fill();
+			}
+
+			return z;
+		}
+
+		let rafId = 0;
+		let isVisible = true;
+		let lastHudUpdate = 0;
+		const t0 = performance.now();
+
+		function drawFrame(now: number) {
+			if (!isVisible || document.hidden) {
+				rafId = 0;
+				return;
+			}
+
+			const elapsed = now - t0;
+			const phase = reducedMotion ? 0 : elapsed * 0.000055;
+
+			// 平滑追踪光标
+			pointer.nx += (pointer.tx - pointer.nx) * 0.14;
+			pointer.ny += (pointer.ty - pointer.ny) * 0.14;
+
+			// 计算当前高程格网
+			const stride = cols + 1;
+			for (let r = 0; r <= rows; r++) {
+				const ny = r / rows;
+				const off = r * stride;
+				for (let c = 0; c <= cols; c++) {
+					grid[off + c] = elevationAt(c / cols, ny, phase);
+				}
+			}
+
+			ctx!.clearRect(0, 0, width, height);
+
+			// 1. 极淡经纬分度格网
+			const gridStep = Math.max(88, Math.floor(width / 10));
+			ctx!.strokeStyle = palette.gridLine;
+			ctx!.lineWidth = 0.75;
+			ctx!.beginPath();
+			for (let gx = gridStep; gx < width; gx += gridStep) {
+				ctx!.moveTo(gx + 0.5, 0);
+				ctx!.lineTo(gx + 0.5, height);
+			}
+			for (let gy = gridStep; gy < height; gy += gridStep) {
+				ctx!.moveTo(0, gy + 0.5);
+				ctx!.lineTo(width, gy + 0.5);
+			}
+			ctx!.stroke();
+
+			// 格网十字配准星
+			ctx!.lineWidth = 0.9;
+			ctx!.beginPath();
+			for (let gx = gridStep; gx < width; gx += gridStep) {
+				for (let gy = gridStep; gy < height; gy += gridStep) {
+					ctx!.moveTo(gx - 3, gy + 0.5);
+					ctx!.lineTo(gx + 4, gy + 0.5);
+					ctx!.moveTo(gx + 0.5, gy - 3);
+					ctx!.lineTo(gx + 0.5, gy + 4);
+				}
+			}
+			ctx!.stroke();
+
+			// 2. 分层等高线提取（14 级）
+			const dx = width / cols;
+			const dy = height / rows;
+			const levels = [45, 60, 75, 90, 105, 120, 135, 150, 165, 180, 195, 210, 225];
+			const labels: { text: string; x: number; y: number }[] = [];
+
+			for (let i = 0; i < levels.length; i++) {
+				const iso = levels[i];
+				const isMajor = iso % 45 === 0;
+				ctx!.strokeStyle = isMajor ? palette.contourMajor : palette.contourMinor;
+				ctx!.lineWidth = isMajor ? 1.2 : 0.72;
+				const pos = traceIsoSegments(iso, dx, dy, isMajor);
+				if (isMajor && pos) {
+					labels.push({ text: `${iso}m`, x: pos.lx, y: pos.ly });
+				}
+			}
+
+			// 计曲线高程注记
+			ctx!.font = '500 10px "JetBrains Mono", monospace';
+			ctx!.textAlign = 'center';
+			ctx!.textBaseline = 'middle';
+			for (const lb of labels) {
+				const tw = ctx!.measureText(lb.text).width + 8;
+				ctx!.fillStyle = palette.labelBg;
+				ctx!.fillRect(lb.x - tw / 2, lb.y - 7, tw, 14);
+				ctx!.fillStyle = palette.contourLabel;
+				ctx!.fillText(lb.text, lb.x, lb.y);
+			}
+
+			// 3. 光标实时等高线切片高亮
+			const activeZ =
+				now - lastHudUpdate > 36
+					? ((lastHudUpdate = now), updateTelemetry(phase))
+					: elevationAt(pointer.nx, pointer.ny, phase);
+
+			if (pointer.active) {
+				ctx!.save();
+				ctx!.strokeStyle = palette.hoverLine;
+				ctx!.lineWidth = 1.65;
+				ctx!.shadowColor = palette.hoverGlow;
+				ctx!.shadowBlur = 10;
+				traceIsoSegments(activeZ, dx, dy, false);
+				ctx!.restore();
+
+				// 测绘十字准星
+				const px = pointer.nx * width;
+				const py = pointer.ny * height;
+				ctx!.save();
+				ctx!.strokeStyle = palette.crosshair;
+				ctx!.lineWidth = 0.8;
+				ctx!.setLineDash([4, 4]);
+				ctx!.beginPath();
+				ctx!.moveTo(px, 0);
+				ctx!.lineTo(px, height);
+				ctx!.moveTo(0, py);
+				ctx!.lineTo(width, py);
+				ctx!.stroke();
+				ctx!.setLineDash([]);
+
+				ctx!.beginPath();
+				ctx!.arc(px, py, 4.5, 0, Math.PI * 2);
+				ctx!.strokeStyle = palette.hoverLine;
+				ctx!.lineWidth = 1.5;
+				ctx!.stroke();
+
+				ctx!.beginPath();
+				ctx!.arc(px, py, 1.8, 0, Math.PI * 2);
+				ctx!.fillStyle = palette.hoverLine;
+				ctx!.fill();
+				ctx!.restore();
+			}
+
+			// 4. 点击发射地形扫描脉冲波
+			for (let i = pulses.length - 1; i >= 0; i--) {
+				const p = pulses[i];
+				const age = (now - p.start) / 1450;
+				if (age >= 1) {
+					pulses.splice(i, 1);
+					continue;
+				}
+				const ease = 1 - (1 - age) ** 3;
+				const r = ease * p.maxR;
+				const alpha = (1 - age) * 0.72;
+				ctx!.save();
+				ctx!.globalAlpha = alpha;
+				ctx!.strokeStyle = palette.pulseStroke;
+				ctx!.lineWidth = 1.4;
+				ctx!.beginPath();
+				ctx!.arc(p.x, p.y, r, 0, Math.PI * 2);
+				ctx!.stroke();
+
+				if (r > 18) {
+					ctx!.globalAlpha = alpha * 0.45;
+					ctx!.lineWidth = 0.8;
+					ctx!.beginPath();
+					ctx!.arc(p.x, p.y, r * 0.72, 0, Math.PI * 2);
+					ctx!.stroke();
+				}
+				ctx!.restore();
+			}
+
+			if (!reducedMotion || pointer.active || pulses.length > 0) {
+				rafId = requestAnimationFrame(drawFrame);
+			} else {
+				rafId = 0;
+			}
+		}
+
+		function ensureLoop() {
+			if (!rafId && isVisible && !document.hidden) {
+				rafId = requestAnimationFrame(drawFrame);
+			}
+		}
+
+		const onPointerMove = (e: PointerEvent) => {
+			const rect = hero.getBoundingClientRect();
+			pointer.active = true;
+			pointer.x = e.clientX - rect.left;
+			pointer.y = e.clientY - rect.top;
+			pointer.tx = Math.max(0.01, Math.min(0.99, pointer.x / rect.width));
+			pointer.ty = Math.max(0.01, Math.min(0.99, pointer.y / rect.height));
+			ensureLoop();
+		};
+
+		const onPointerLeave = () => {
+			pointer.active = false;
+			pointer.tx = 0.68;
+			pointer.ty = 0.46;
+			ensureLoop();
+		};
+
+		const onClick = (e: MouseEvent) => {
+			const target = e.target as HTMLElement | null;
+			if (target && target.closest('a, button, input')) return;
+			const rect = hero.getBoundingClientRect();
+			pulses.push({
+				x: e.clientX - rect.left,
+				y: e.clientY - rect.top,
+				start: performance.now(),
+				maxR: Math.hypot(rect.width, rect.height) * 0.48,
+			});
+			ensureLoop();
+		};
+
+		hero.addEventListener('pointermove', onPointerMove);
+		hero.addEventListener('pointerleave', onPointerLeave);
+		hero.addEventListener('click', onClick);
+
+		const onResize = () => {
+			resize();
+			ensureLoop();
+		};
+		window.addEventListener('resize', onResize, { passive: true });
+
+		const themeObserver = new MutationObserver(() => {
+			palette = readPalette();
+			ensureLoop();
+		});
+		themeObserver.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ['data-theme'],
+		});
+
+		const visObserver = new IntersectionObserver(
+			(entries) => {
+				isVisible = entries[0]?.isIntersecting ?? true;
+				if (isVisible) ensureLoop();
+			},
+			{ threshold: 0.02 },
+		);
+		visObserver.observe(hero);
+
+		const onVisibility = () => {
+			if (!document.hidden) ensureLoop();
+		};
+		document.addEventListener('visibilitychange', onVisibility);
+
+		resize();
+		updateTelemetry(0);
+		ensureLoop();
+
+		const cleanup = () => {
+			if (rafId) cancelAnimationFrame(rafId);
+			hero.removeEventListener('pointermove', onPointerMove);
+			hero.removeEventListener('pointerleave', onPointerLeave);
+			hero.removeEventListener('click', onClick);
+			window.removeEventListener('resize', onResize);
+			document.removeEventListener('visibilitychange', onVisibility);
+			themeObserver.disconnect();
+			visObserver.disconnect();
+		};
+
+		document.addEventListener('astro:before-swap', cleanup, { once: true });
+	}
+
+	document.addEventListener('astro:page-load', setupTopoCanvas);
+</script>

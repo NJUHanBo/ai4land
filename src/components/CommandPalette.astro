@@ -1,0 +1,344 @@
+---
+import { getCollection } from 'astro:content';
+import { KITS } from '../data/kits';
+import { formatIsoDate } from '../utils/posts';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const searchIndex = [
+	...posts.map((p) => ({
+		type: '文章',
+		title: p.data.title,
+		desc: p.data.description,
+		meta: `${formatIsoDate(p.data.pubDate)}${p.data.category ? ' · ' + p.data.category : ''}`,
+		tags: (p.data.tags || []).join(' '),
+		href: `/blog/${p.id}/`,
+	})),
+	...KITS.map((k) => ({
+		type: k.code,
+		title: `${k.name} (${k.enName})`,
+		desc: k.summary,
+		meta: k.stack,
+		tags: `${k.category} ${k.repoPath}`,
+		href: '/tools',
+	})),
+	{
+		type: '页面',
+		title: '全部文章目录',
+		desc: '按主题筛选地球科学、制图规范与 AI 科研工作流文章',
+		meta: '/blog',
+		tags: 'blog articles 目录',
+		href: '/blog',
+	},
+	{
+		type: '页面',
+		title: '开源工具与科研模板',
+		desc: '可直接放进研究项目的轻量脚本与核查清单',
+		meta: '/tools',
+		tags: 'tools scripts github',
+		href: '/tools',
+	},
+	{
+		type: '页面',
+		title: '关于韩博 · About Han Bo',
+		desc: '南京大学地理与海洋科学学院，研究方向与站点定位',
+		meta: '/about',
+		tags: 'about profile njuhanbo cambridge',
+		href: '/about',
+	},
+];
+---
+
+<div id="cmd-palette" class="cmd-backdrop" hidden role="dialog" aria-modal="true" aria-label="站内检索">
+	<div class="cmd-panel">
+		<div class="cmd-input-row">
+			<svg class="cmd-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+				<circle cx="11" cy="11" r="7" />
+				<path d="m20 20-3.5-3.5" />
+			</svg>
+			<input
+				id="cmd-input"
+				type="text"
+				placeholder="检索文章、开源工具、关键词（如：等高线、守恒、找茬器、frykit）..."
+				autocomplete="off"
+				spellcheck="false"
+			/>
+			<kbd class="cmd-esc">ESC</kbd>
+		</div>
+		<ul id="cmd-results" class="cmd-list" role="listbox"></ul>
+		<div class="cmd-footer">
+			<span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+			<span><kbd>↵</kbd> 打开</span>
+			<span class="mono" id="cmd-count"></span>
+		</div>
+	</div>
+</div>
+
+<script id="cmd-index-data" type="application/json" set:html={JSON.stringify(searchIndex)} />
+
+<style>
+	.cmd-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: 200;
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		padding: min(14vh, 110px) 16px 24px;
+		background: rgba(14, 20, 24, 0.48);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+	}
+	.cmd-backdrop[hidden] {
+		display: none;
+	}
+	.cmd-panel {
+		width: 100%;
+		max-width: 600px;
+		background: var(--bg-surface);
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-md);
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+		overflow: hidden;
+	}
+	.cmd-input-row {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		padding: 13px 16px;
+		border-bottom: 1px solid var(--rule);
+	}
+	.cmd-icon {
+		color: var(--ink-muted);
+		flex-shrink: 0;
+	}
+	#cmd-input {
+		flex: 1;
+		border: none;
+		outline: none;
+		background: transparent;
+		color: var(--ink-primary);
+		font-family: var(--font-sans);
+		font-size: 0.96rem;
+	}
+	#cmd-input::placeholder {
+		color: var(--ink-faint);
+	}
+	.cmd-esc,
+	.cmd-footer kbd {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		padding: 2px 6px;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-xs);
+		background: var(--bg-paper);
+		color: var(--ink-muted);
+	}
+	.cmd-list {
+		list-style: none;
+		margin: 0;
+		padding: 6px;
+		max-height: 360px;
+		overflow-y: auto;
+	}
+	.cmd-list :global(.cmd-item) {
+		display: block;
+		padding: 10px 12px;
+		border-radius: var(--radius-sm);
+		text-decoration: none;
+		color: inherit;
+		border-left: 2px solid transparent;
+		transition: background-color 0.12s ease, border-color 0.12s ease;
+	}
+	.cmd-list :global(.cmd-item[data-active='true']),
+	.cmd-list :global(.cmd-item:hover) {
+		background: var(--accent-pine-soft);
+		border-left-color: var(--accent-pine);
+	}
+	.cmd-list :global(.cmd-item-top) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin-bottom: 3px;
+	}
+	.cmd-list :global(.cmd-item-title) {
+		font-weight: 600;
+		font-size: 0.92rem;
+		color: var(--ink-primary);
+	}
+	.cmd-list :global(.cmd-item-badge) {
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+		padding: 1px 6px;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-xs);
+		color: var(--accent-pine);
+		flex-shrink: 0;
+	}
+	.cmd-list :global(.cmd-item-desc) {
+		font-size: 0.8rem;
+		color: var(--ink-muted);
+		display: -webkit-box;
+		-webkit-line-clamp: 1;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.cmd-list :global(.cmd-empty) {
+		padding: 28px 16px;
+		text-align: center;
+		color: var(--ink-muted);
+		font-size: 0.9rem;
+	}
+	.cmd-footer {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		padding: 8px 14px;
+		border-top: 1px solid var(--rule);
+		background: var(--bg-paper);
+		font-size: 0.74rem;
+		color: var(--ink-muted);
+	}
+	.cmd-footer .mono {
+		margin-left: auto;
+	}
+</style>
+
+<script>
+	interface IndexEntry {
+		type: string;
+		title: string;
+		desc: string;
+		meta: string;
+		tags: string;
+		href: string;
+	}
+
+	function initCommandPalette() {
+		const backdrop = document.getElementById('cmd-palette');
+		const input = document.getElementById('cmd-input') as HTMLInputElement | null;
+		const list = document.getElementById('cmd-results');
+		const countEl = document.getElementById('cmd-count');
+		const dataEl = document.getElementById('cmd-index-data');
+		if (!backdrop || !input || !list || !dataEl) return;
+		if (backdrop.dataset.bound === '1') return;
+		backdrop.dataset.bound = '1';
+
+		let items: IndexEntry[] = [];
+		try {
+			items = JSON.parse(dataEl.textContent || '[]');
+		} catch {
+			items = [];
+		}
+
+		let filtered = items;
+		let activeIdx = 0;
+
+		function render() {
+			if (!list) return;
+			if (filtered.length === 0) {
+				list.innerHTML = '<li class="cmd-empty">未找到匹配内容，换个关键词试试。</li>';
+				if (countEl) countEl.textContent = '0 条结果';
+				return;
+			}
+			activeIdx = Math.max(0, Math.min(activeIdx, filtered.length - 1));
+			list.innerHTML = filtered
+				.map(
+					(it, idx) => `
+				<li>
+					<a class="cmd-item" href="${it.href}" data-active="${idx === activeIdx}">
+						<div class="cmd-item-top">
+							<span class="cmd-item-title">${it.title}</span>
+							<span class="cmd-item-badge">${it.type}</span>
+						</div>
+						<div class="cmd-item-desc">${it.meta} · ${it.desc}</div>
+					</a>
+				</li>`,
+				)
+				.join('');
+			if (countEl) countEl.textContent = `${filtered.length} 条索引`;
+		}
+
+		function openPalette() {
+			backdrop!.hidden = false;
+			input!.value = '';
+			filtered = items;
+			activeIdx = 0;
+			render();
+			requestAnimationFrame(() => input!.focus());
+		}
+
+		function closePalette() {
+			backdrop!.hidden = true;
+		}
+
+		document.querySelectorAll('[data-open-cmd]').forEach((btn) => {
+			btn.addEventListener('click', openPalette);
+		});
+
+		backdrop.addEventListener('click', (e) => {
+			if (e.target === backdrop) closePalette();
+		});
+
+		input.addEventListener('input', () => {
+			const q = input.value.trim().toLowerCase();
+			if (!q) {
+				filtered = items;
+			} else {
+				const tokens = q.split(/\s+/);
+				filtered = items.filter((it) => {
+					const hay = `${it.type} ${it.title} ${it.desc} ${it.meta} ${it.tags}`.toLowerCase();
+					return tokens.every((tk) => hay.includes(tk));
+				});
+			}
+			activeIdx = 0;
+			render();
+		});
+
+		const onKeyDown = (e: KeyboardEvent) => {
+			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+				e.preventDefault();
+				if (backdrop.hidden) openPalette();
+				else closePalette();
+				return;
+			}
+			if (backdrop.hidden) return;
+			if (e.key === 'Escape') {
+				e.preventDefault();
+				closePalette();
+			} else if (e.key === 'ArrowDown') {
+				e.preventDefault();
+				if (filtered.length > 0) {
+					activeIdx = (activeIdx + 1) % filtered.length;
+					render();
+				}
+			} else if (e.key === 'ArrowUp') {
+				e.preventDefault();
+				if (filtered.length > 0) {
+					activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
+					render();
+				}
+			} else if (e.key === 'Enter') {
+				const target = filtered[activeIdx];
+				if (target) {
+					closePalette();
+					window.location.href = target.href;
+				}
+			}
+		};
+
+		window.addEventListener('keydown', onKeyDown);
+		document.addEventListener(
+			'astro:before-swap',
+			() => {
+				window.removeEventListener('keydown', onKeyDown);
+			},
+			{ once: true },
+		);
+	}
+
+	document.addEventListener('astro:page-load', initCommandPalette);
+</script>

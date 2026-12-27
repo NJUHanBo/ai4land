@@ -1,5 +1,7 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
+// 站点全局元数据
 
-export const SITE_TITLE = '韩博的个人网站';
-export const SITE_DESCRIPTION = '研究与写作 · 你可以在本仓库里改这两行文字';
+export const SITE_TITLE = 'AI4LAND · 韩博';
+export const SITE_DESCRIPTION =
+	'地球科学、土地系统与 AI 科研工作流：可复现的空间分析、出图规范、防错小工具与研究笔记。';
+export const GITHUB_URL = 'https://github.com/NJUHanBo';
+export const REPO_URL = 'https://github.com/NJUHanBo/ai4land';

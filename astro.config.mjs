@@ -4,9 +4,17 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
-// 上线自定义域名后，把下面改成你的站点根地址（含 https），RSS/站点地图会用到
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://example.com',
+	site: 'https://ai4land.org',
 	integrations: [mdx(), sitemap()],
+	markdown: {
+		shikiConfig: {
+			themes: {
+				light: 'github-light',
+				dark: 'github-dark-dimmed',
+			},
+			wrap: false,
+		},
+	},
 });
