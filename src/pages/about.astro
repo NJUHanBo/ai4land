@@ -3,15 +3,135 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
+
+const ORCID_URL = 'https://orcid.org/0000-0002-9217-9401';
+const SCHOLAR_URL = 'https://scholar.google.com/citations?user=XVSEvZUAAAAJ';
+const FIGSHARE_URL = 'https://doi.org/10.6084/m9.figshare.30618923';
+
+const firstAuthorPubs = [
+	{
+		year: '2026',
+		authors: 'Han, B., Sun, R., Jin, X., Fan, Y., Zhou, Y., & Zhao, Q.',
+		title: 'Social-ecological drivers of cropland productivity dynamics for sustainable intensification.',
+		venue: "Earth's Future, 14(10), e2025EF007688.",
+		doi: 'https://doi.org/10.1029/2025EF007688',
+	},
+	{
+		year: '2026',
+		authors: 'Zhao, Q., Song, Y., Fang, W., Han, B.*, & Cao, L.*',
+		title: 'The inverted carbon profile of leisure-catered commercial fish use: Supply-chain evidence from China.',
+		venue: 'Fish and Fisheries (Accepted; co-corresponding author).',
+	},
+	{
+		year: '2025',
+		authors: 'Shamuxi, A., Han, B.*, Jin, X., Wusimanjiang, P., Abudukerimu, A., Chen, Q., Zhou, H., & Gong, M.',
+		title: 'Spatial pattern and driving mechanisms of dryland landscape ecological risk: Insights from an integrated geographic detector and machine learning model.',
+		venue: 'Ecological Indicators, 172, 113305.',
+		doi: 'https://doi.org/10.1016/j.ecolind.2025.113305',
+	},
+	{
+		year: '2023',
+		authors: 'Han, B., Jin, X., Sun, R., Li, H., Liang, X., & Zhou, Y.',
+		title: 'Understanding land-use sustainability with a systematical framework: An evaluation case of China.',
+		venue: 'Land Use Policy, 132, 106767.',
+		doi: 'https://doi.org/10.1016/j.landusepol.2023.106767',
+	},
+	{
+		year: '2023',
+		authors: 'Han, B., Jin, X., Fan, Y., Chen, H., Jin, J., Xu, W., Ren, J., & Zhou, Y.',
+		title: 'Trend and spatial pattern of stable cropland productivity in China based on satellite observations (2001–2020).',
+		venue: 'Environmental Impact Assessment Review, 101, 107136.',
+		doi: 'https://doi.org/10.1016/j.eiar.2023.107136',
+	},
+	{
+		year: '2023',
+		authors: 'Han, B., Jin, X., Jin, J., Xu, W., Ren, J., & Zhou, Y.',
+		title: 'Monitoring and classifying cropland productivity degradation to support implementing land degradation neutrality: The case of China.',
+		venue: 'Environmental Impact Assessment Review, 99, 107000.',
+		doi: 'https://doi.org/10.1016/j.eiar.2022.107000',
+	},
+	{
+		year: '2023',
+		authors: 'Han, B., Jin, X., Zhao, Q., & Chen, H.',
+		title: 'Spatiotemporal patterns and mechanisms of land-use conflicts affecting high-quality development in China.',
+		venue: 'Applied Geography, 155, 102972.',
+		doi: 'https://doi.org/10.1016/j.apgeog.2023.102972',
+	},
+	{
+		year: '2022',
+		authors: 'Han, B., Jin, X., Wang, J., Yin, Y., Liu, C., Sun, R., & Zhou, Y.',
+		title: 'Identifying inefficient urban land redevelopment potential for evidence-based decision making in China.',
+		venue: 'Habitat International, 128, 102661.',
+		doi: 'https://doi.org/10.1016/j.habitatint.2022.102661',
+	},
+	{
+		year: '2021',
+		authors: 'Han, B., Jin, X., Xiang, X., Sun, R., Zhang, X., Jin, Z., & Zhou, Y.',
+		title: 'An integrated evaluation framework for Land-Space ecological restoration planning strategy making in rapidly developing area.',
+		venue: 'Ecological Indicators, 124, 107374.',
+		doi: 'https://doi.org/10.1016/j.ecolind.2021.107374',
+	},
+	{
+		year: '2021',
+		authors: 'Han, B., Jin, X., Sun, R., Liang, X., Zhang, X., Jin, Z., & Shen, C.',
+		title: 'Theory analysis and policy design of Ecological Voucher facing land-space consolidation and restoration（面向国土空间综合整治与生态修复的生态券理论解析与政策设计）.',
+		venue: 'Resources Science（资源科学）, 43(5), 859–871.',
+		doi: 'https://doi.org/10.18402/resci.2021.05.01',
+	},
+];
+
+const coAuthorPubs = [
+	{
+		year: '2026',
+		authors: 'Shan, W., Jin, X., Zhang, H., Li, H., Wang, Y., Han, B., & Zhou, Y.',
+		title: 'Knowledge structure, technical pathways, and spatial decision-making challenges in the digital-intelligent transformation of territorial spatial governance: An artificial intelligence perspective.',
+		venue: 'ISPRS International Journal of Geo-Information, 15(9), 406.',
+		doi: 'https://doi.org/10.3390/ijgi15090406',
+	},
+	{
+		year: '2026',
+		authors: 'Shan, W., Jin, X., Li, H., Han, B., Zhang, X., Zhu, J., Zhang, W., & Zhou, Y.',
+		title: 'Carbon effects of land consolidation: Knowledge evolution, analytical paradigms, and a future research agenda.',
+		venue: 'Land, 15(8), 1517.',
+		doi: 'https://doi.org/10.3390/land15081517',
+	},
+	{
+		year: '2025',
+		authors: 'Li, S., Jin, X., Han, B., Feng, Y., Wu, S., Qi, Z., et al.',
+		title: 'Optimal land sharing/sparing pattern to synergize grain yield and ecosystem services of cropland: A case study of Chengdu, China.',
+		venue: 'Applied Geography, 181, 103696.',
+	},
+	{
+		year: '2025',
+		authors: 'Sun, R., Jin, X., Han, B., Liang, X., Zhang, X., Li, H., Zhou, Y., & Bryan, B. A.',
+		title: 'Stakeholder-driven spatial targeting for cultivated land consolidation: Managing trade-offs between urbanization, food security, and environment in China.',
+		venue: 'Land Degradation & Development, 36, 6079–6097.',
+		doi: 'https://doi.org/10.1002/ldr.70056',
+	},
+	{
+		year: '2024',
+		authors: 'Li, H., Jin, X., Zhao, R., Han, B., & Zhou, Y.',
+		title: 'Assessing uncertainties and discrepancies in agricultural greenhouse gas emissions estimation in China: A comprehensive review.',
+		venue: 'Environmental Impact Assessment Review, 106, 107498.',
+		doi: 'https://doi.org/10.1016/j.eiar.2024.107498',
+	},
+	{
+		year: '2024',
+		authors: 'Li, H., Jin, X., Shan, W., Han, B., et al.',
+		title: 'Optimizing agricultural management in China for soil greenhouse gas emissions and yield balance: A regional heterogeneity perspective.',
+		venue: 'Journal of Cleaner Production, 452, 142255.',
+		doi: 'https://doi.org/10.1016/j.jclepro.2024.142255',
+	},
+];
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
 		<BaseHead
-			title={`关于 · ${SITE_TITLE}`}
-			titleEn={`About · ${SITE_TITLE_EN}`}
-			description="关于韩博（Han Bo）的研究方向与本站定位。"
+			title={`关于与简历 · ${SITE_TITLE}`}
+			titleEn={`About & CV · ${SITE_TITLE_EN}`}
+			description="韩博（Bo Han）个人简介与完整学术简历（Curriculum Vitae）：教育与任职经历、代表性论文、主持项目、学术服务与开放数据。"
 		/>
 	</head>
 	<body>
@@ -22,21 +142,21 @@ import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../
 					<div class="dossier-card spec-card">
 						<span class="eyebrow">RESEARCHER DOSSIER</span>
 						<h1 class="dossier-name" data-i18n-lang="zh">韩博</h1>
-						<h1 class="dossier-name" data-i18n-lang="en">Han Bo</h1>
-						<div class="dossier-en mono" data-i18n-lang="zh">Han Bo</div>
+						<h1 class="dossier-name" data-i18n-lang="en">Bo Han, Ph.D.</h1>
+						<div class="dossier-en mono" data-i18n-lang="zh">Bo Han · Ph.D.</div>
 						<div class="dossier-en mono" data-i18n-lang="en">韩博</div>
 
 						<dl class="dossier-meta">
 							<dt class="mono">AFFILIATION</dt>
 							<dd data-i18n-lang="zh">南京大学地理与海洋科学学院<br />国土资源与旅游学系</dd>
 							<dd data-i18n-lang="en">
-								Dept. of Land Resources &amp; Tourism Sciences<br />
+								Associate Research Fellow<br />
 								School of Geography and Ocean Science, Nanjing University
 							</dd>
 
 							<dt class="mono">VISITING</dt>
-							<dd data-i18n-lang="zh">英国剑桥大学（曾访学交流）</dd>
-							<dd data-i18n-lang="en">University of Cambridge (Former Visiting Researcher)</dd>
+							<dd data-i18n-lang="zh">英国剑桥大学动物学系（2025.04–2026.03）</dd>
+							<dd data-i18n-lang="en">Dept. of Zoology, Univ. of Cambridge (2025–2026)</dd>
 
 							<dt class="mono">LOCATION</dt>
 							<dd class="mono">Nanjing · 32.118°N, 118.958°E</dd>
@@ -63,69 +183,282 @@ import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../
 							<span class="tag-chip">AI Workflows</span>
 						</div>
 
+						<a class="cv-download-btn mono" href="/Bo_Han_CV.pdf" target="_blank" rel="noopener noreferrer">
+							<span data-i18n-lang="zh">下载英文 PDF 简历 &darr;</span>
+							<span data-i18n-lang="en">Download CV (PDF) &darr;</span>
+						</a>
+
 						<div class="dossier-links mono">
-							<a href="/contact">
-								<span data-i18n-lang="zh">在线留言与反馈 &rarr;</span>
-								<span data-i18n-lang="en">Guestbook &amp; Contact &rarr;</span>
-							</a>
+							<a href={ORCID_URL} target="_blank" rel="noopener noreferrer">ORCID (0000-0002-9217-9401) ↗</a>
+							<a href={SCHOLAR_URL} target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>
 							<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo) ↗</a>
-							<a href="/tools">
-								<span data-i18n-lang="zh">开源工具清单 &rarr;</span>
-								<span data-i18n-lang="en">Open-Source Kits &rarr;</span>
-							</a>
-							<a href="/rss.xml">
-								<span data-i18n-lang="zh">RSS 订阅源 &rarr;</span>
-								<span data-i18n-lang="en">RSS Feed &rarr;</span>
+							<a href="/contact">
+								<span data-i18n-lang="zh">在线留言与联系 &rarr;</span>
+								<span data-i18n-lang="en">Guestbook &amp; Contact &rarr;</span>
 							</a>
 						</div>
 					</div>
 				</aside>
 
-				<article class="prose about-body">
-					<div data-i18n-lang="zh">
-						<span class="eyebrow">BIOGRAPHY // ZH</span>
-						<h2>关于我与这个站点</h2>
+				<div class="about-main">
+					<!-- 简介 -->
+					<section class="prose about-intro">
+						<div data-i18n-lang="zh">
+							<span class="eyebrow">BIOGRAPHY // ZH</span>
+							<h2>关于我与这个站点</h2>
+							<p>
+								我是韩博，目前在南京大学地理与海洋科学学院国土资源与旅游学系从事科研工作，2025 年至 2026 年在英国剑桥大学动物学系保护科学组（Prof. Andrew Balmford 课题组）访学交流。研究集中在土地系统科学、空间因果推断、农业土地政策、全球贸易生态足迹与生物多样性保护。
+							</p>
+							<p>
+								建这个站点，是希望把日常研究里实际跑通的方法、出图规范、防错小工具，以及用 AI 辅助实证研究时踩过的坑，脱敏整理成同行和学生拿去就能用的笔记与代码。
+							</p>
+						</div>
 
-						<p>
-							我是韩博，目前在南京大学地理与海洋科学学院国土资源与旅游学系从事科研工作，曾赴英国剑桥大学访学交流。我的研究集中在土地系统科学、空间因果推断、农业景观演化、极端气候适应以及生物多样性保护。
-						</p>
+						<div data-i18n-lang="en">
+							<span class="eyebrow">BIOGRAPHY // EN</span>
+							<h2>About Me &amp; This Site</h2>
+							<p class="en-copy">
+								I am Bo Han, an Associate Research Fellow at the School of Geography and Ocean
+								Science, Nanjing University, and a former Visiting Scholar in the Conservation
+								Science Group (Prof. Andrew Balmford), Department of Zoology, University of
+								Cambridge. My work sits at the intersection of agricultural land policy, spatial
+								causal inference, global trade networks, and biodiversity conservation.
+							</p>
+							<p class="en-copy">
+								This site collects reproducible workflows, cartographic standards, small verification
+								tools, and candid notes distilled from working with AI agents across empirical
+								Earth science projects.
+							</p>
+						</div>
+					</section>
 
-						<p>
-							最近两年，我和合作团队在真实科研项目里深度使用 AI 编程与研究智能体，逐步摸索出了一套适合地球科学实证研究的协作方法：如何用程序化的守恒检查和独立重算防止 AI 静默算错，如何用只读测试锁和失败路径记录避免反复踩坑，以及怎样在地理制图和空间方法论里既享受自动化的速度，又守住科学严谨的底线。
-						</p>
+					<!-- 详细学术简历 -->
+					<section id="cv" class="cv-root">
+						<div class="cv-top-bar">
+							<div>
+								<span class="eyebrow">CURRICULUM VITAE // UPDATED DEC 2026</span>
+								<h2 class="cv-heading" data-i18n-lang="zh">详细学术简历</h2>
+								<h2 class="cv-heading" data-i18n-lang="en">Curriculum Vitae</h2>
+							</div>
+							<a class="cv-pdf-inline mono" href="/Bo_Han_CV.pdf" target="_blank" rel="noopener noreferrer">
+								<span data-i18n-lang="zh">PDF 版简历 ↗</span>
+								<span data-i18n-lang="en">PDF Version ↗</span>
+							</a>
+						</div>
 
-						<p>
-							建这个独立站点，是希望把日常研究里已经跑通、确实省时间且可公开复用的方法和小工具持续分享出来。站点里不会放空洞的概念科普，每一篇文章尽量对应一个具体问题和一套可直接复制运行的做法。
-						</p>
-					</div>
+						<!-- 1. 任职与访学 -->
+						<div class="cv-block">
+							<h3 class="cv-sec-title" data-i18n-lang="zh">任职与访学经历</h3>
+							<h3 class="cv-sec-title" data-i18n-lang="en">Academic Appointments</h3>
 
-					<div data-i18n-lang="en">
-						<span class="eyebrow">BIOGRAPHY // EN</span>
-						<h2>About Me &amp; This Site</h2>
+							<div class="cv-entry">
+								<div class="cv-entry-head">
+									<strong data-i18n-lang="zh">副研究员 / 科研岗 · 南京大学地理与海洋科学学院</strong>
+									<strong data-i18n-lang="en">Associate Research Fellow · School of Geography and Ocean Science, Nanjing University</strong>
+									<span class="cv-date mono">2024 – Present</span>
+								</div>
+							</div>
 
-						<p class="en-copy">
-							I am Han Bo, a researcher at the Department of Land Resources and Tourism Sciences,
-							School of Geography and Ocean Science, Nanjing University, and a former visiting
-							researcher at the University of Cambridge. My research focuses on land-system science,
-							spatial causal inference, agricultural landscapes, climate resilience, and
-							biodiversity conservation.
-						</p>
+							<div class="cv-entry">
+								<div class="cv-entry-head">
+									<strong data-i18n-lang="zh">访问学者 · 英国剑桥大学动物学系保护科学组（Prof. Andrew Balmford）</strong>
+									<strong data-i18n-lang="en">Visiting Scholar · Conservation Science Group (Prof. Andrew Balmford), Dept. of Zoology, University of Cambridge</strong>
+									<span class="cv-date mono">2025.04 – 2026.03</span>
+								</div>
+								<p class="cv-detail" data-i18n-lang="zh">研究方向：中国耕地整治的因果增产效应、跨国出口土地节约及其全球生物多样性与碳影响。</p>
+								<p class="cv-detail" data-i18n-lang="en">Research on exported land sparing: causal yield effects of cropland consolidation and their global biodiversity and carbon consequences.</p>
+							</div>
 
-						<p class="en-copy">
-							Over the past two years, my collaborators and I have worked closely with AI coding and
-							research agents across active empirical projects, distilling practical safeguards for
-							Earth science: deterministic sample-conservation checks, blind recomputation audits,
-							read-only benchmark locks, dead-end logs, and publication-grade cartographic rules.
-						</p>
+							<div class="cv-entry">
+								<div class="cv-entry-head">
+									<strong data-i18n-lang="zh">联合培养访问博士生 · 德国波鸿鲁尔大学（Ruhr University Bochum）</strong>
+									<strong data-i18n-lang="en">Visiting Ph.D. Researcher · Ruhr University Bochum, Germany</strong>
+									<span class="cv-date mono">2022</span>
+								</div>
+								<p class="cv-detail" data-i18n-lang="zh">开展都市农业基于自然的解决方案（NbS）联合研究。</p>
+								<p class="cv-detail" data-i18n-lang="en">Joint doctoral research on nature-based solutions for metropolitan agriculture.</p>
+							</div>
+						</div>
 
-						<p class="en-copy">
-							This independent site collects workflows and small open-source tools that genuinely
-							save time and hold up under peer review. Every note aims to address one concrete
-							research problem with a reproducible method or script you can copy directly into your
-							own workspace.
-						</p>
-					</div>
-				</article>
+						<!-- 2. 教育背景 -->
+						<div class="cv-block">
+							<h3 class="cv-sec-title" data-i18n-lang="zh">教育背景</h3>
+							<h3 class="cv-sec-title" data-i18n-lang="en">Education</h3>
+
+							<div class="cv-entry">
+								<div class="cv-entry-head">
+									<strong data-i18n-lang="zh">地理学（土地资源管理）博士 · 南京大学</strong>
+									<strong data-i18n-lang="en">Ph.D. in Geography (Land Resource Management) · Nanjing University</strong>
+									<span class="cv-date mono">2017 – 2023.12</span>
+								</div>
+								<p class="cv-detail" data-i18n-lang="zh">博士论文：《社会—生态系统视角下中国耕地生产力演变机制研究》（导师：金晓斌 教授）。</p>
+								<p class="cv-detail" data-i18n-lang="en">Dissertation: <em>The Evolution of Cropland Productivity in China's Social-Ecological Systems</em> (Supervisor: Prof. Xiaobin Jin).</p>
+							</div>
+
+							<div class="cv-entry">
+								<div class="cv-entry-head">
+									<strong data-i18n-lang="zh">过程装备与控制工程 工学学士 · 华南理工大学</strong>
+									<strong data-i18n-lang="en">B.Eng. in Process Equipment and Control Engineering · South China University of Technology</strong>
+									<span class="cv-date mono">2013 – 2017</span>
+								</div>
+							</div>
+						</div>
+
+						<!-- 3. 科研项目与获奖 -->
+						<div class="cv-block">
+							<h3 class="cv-sec-title" data-i18n-lang="zh">科研项目、获奖与政策咨询</h3>
+							<h3 class="cv-sec-title" data-i18n-lang="en">Grants, Awards &amp; Policy Contributions</h3>
+
+							<div class="cv-entry">
+								<div class="cv-entry-head">
+									<strong data-i18n-lang="zh">国家自然科学基金青年科学基金项目（主持，批准号 42401329，30 万元）</strong>
+									<strong data-i18n-lang="en">NSFC Young Scientists Fund — Principal Investigator (Grant No. 42401329; ¥300,000)</strong>
+									<span class="cv-date mono">2025 – 2027</span>
+								</div>
+								<p class="cv-detail" data-i18n-lang="zh">项目名称：长三角地区多功能土地利用冲突的形成机理与空间调控研究。</p>
+								<p class="cv-detail" data-i18n-lang="en"><em>Mechanisms of Multifunctional Land Use Conflicts in the Yangtze River Delta, China.</em></p>
+							</div>
+
+							<div class="cv-entry">
+								<div class="cv-entry-head">
+									<strong data-i18n-lang="zh">澳中关系国家基金会项目 · 中方核心研究人员</strong>
+									<strong data-i18n-lang="en">National Foundation for Australia-China Relations · China-Side Lead Researcher</strong>
+									<span class="cv-date mono">2024</span>
+								</div>
+								<p class="cv-detail" data-i18n-lang="zh">专题：中澳农业净零排放路径研究（Pathways to Net Zero in Australian and Chinese Agriculture）。</p>
+								<p class="cv-detail" data-i18n-lang="en"><em>Pathways to Net Zero in Australian and Chinese Agriculture.</em></p>
+							</div>
+
+							<div class="cv-entry">
+								<div class="cv-entry-head">
+									<strong data-i18n-lang="zh">主要荣誉与科研奖励</strong>
+									<strong data-i18n-lang="en">Selected Honors &amp; Awards</strong>
+									<span class="cv-date mono">2022 – 2025</span>
+								</div>
+								<ul class="cv-bullets" data-i18n-lang="zh">
+									<li>国家留学基金委（CSC）剑桥大学访问学者资助（2025）</li>
+									<li>自然资源科学技术奖二等奖（2023，排名 5/10）</li>
+									<li>江苏省自然资源科学技术奖一等奖（2022，排名 5/15）</li>
+								</ul>
+								<ul class="cv-bullets" data-i18n-lang="en">
+									<li>Cambridge Visiting Fellowship, China Scholarship Council (2025)</li>
+									<li>Second Prize, China Natural Resources Science and Technology Award (Rank 5/10, 2023)</li>
+									<li>First Prize, Jiangsu Province Natural Resources Science and Technology Award (Rank 5/15, 2022)</li>
+								</ul>
+							</div>
+
+							<div class="cv-entry">
+								<div class="cv-entry-head">
+									<strong data-i18n-lang="zh">政策设计与行业标准参与</strong>
+									<strong data-i18n-lang="en">Policy &amp; Standards Contributions</strong>
+									<span class="cv-date mono">2018 – 2021</span>
+								</div>
+								<p class="cv-detail" data-i18n-lang="zh">
+									提出面向全域土地综合整治的「生态券（Ecological Voucher）」政策框架并纳入国家层面探索；参编国土空间综合整治评估体系实施指南；主笔《全国土地整治十年（2008–2018）回顾与评估》核心章节。
+								</p>
+								<p class="cv-detail" data-i18n-lang="en">
+									Designed the <em>Ecological Voucher</em> policy framework adopted in national exploration; co-authored guidelines for the Integrated Territorial Land Consolidation Evaluation System; principal author of <em>Retrospective Review of 10 Years of National Land Consolidation (2008–2018)</em>.
+								</p>
+							</div>
+						</div>
+
+						<!-- 4. 代表性论文 -->
+						<div class="cv-block">
+							<h3 class="cv-sec-title" data-i18n-lang="zh">代表性发表论文</h3>
+							<h3 class="cv-sec-title" data-i18n-lang="en">Selected Publications</h3>
+							<p class="cv-note" data-i18n-lang="zh">
+								<a href={ORCID_URL} target="_blank" rel="noopener noreferrer">ORCID</a> 收录 54+ 篇记录（含 25+ 篇英文同行评审论文与 23 篇中文期刊论文），以下列举主要第一作者及通讯作者（*）与近年合作论文；完整列表见 <a href={SCHOLAR_URL} target="_blank" rel="noopener noreferrer">Google Scholar</a>。
+							</p>
+							<p class="cv-note" data-i18n-lang="en">
+								54+ indexed records on <a href={ORCID_URL} target="_blank" rel="noopener noreferrer">ORCID</a> (25+ English and 23 Chinese peer-reviewed articles). * denotes corresponding author. Full list on <a href={SCHOLAR_URL} target="_blank" rel="noopener noreferrer">Google Scholar</a>.
+							</p>
+
+							<h4 class="cv-subhead" data-i18n-lang="zh">第一作者 / 通讯作者代表作</h4>
+							<h4 class="cv-subhead" data-i18n-lang="en">First- and Corresponding-Authored Articles</h4>
+							<ol class="pub-list">
+								{
+									firstAuthorPubs.map((p) => (
+										<li>
+											<span class="pub-authors">{p.authors}</span> ({p.year}). {p.title}{' '}
+											<em>{p.venue}</em>
+											{p.doi && (
+												<>
+													{' '}
+													<a class="pub-doi mono" href={p.doi} target="_blank" rel="noopener noreferrer">
+														DOI ↗
+													</a>
+												</>
+											)}
+										</li>
+									))
+								}
+							</ol>
+
+							<h4 class="cv-subhead" data-i18n-lang="zh">近年代表性合作论文（2024–2026）</h4>
+							<h4 class="cv-subhead" data-i18n-lang="en">Selected Recent Co-Authored Articles (2024–2026)</h4>
+							<ol class="pub-list" start="11">
+								{
+									coAuthorPubs.map((p) => (
+										<li>
+											<span class="pub-authors">{p.authors}</span> ({p.year}). {p.title}{' '}
+											<em>{p.venue}</em>
+											{p.doi && (
+												<>
+													{' '}
+													<a class="pub-doi mono" href={p.doi} target="_blank" rel="noopener noreferrer">
+														DOI ↗
+													</a>
+												</>
+											)}
+										</li>
+									))
+								}
+							</ol>
+						</div>
+
+						<!-- 5. 学术服务、教学与开放科学 -->
+						<div class="cv-block">
+							<h3 class="cv-sec-title" data-i18n-lang="zh">学术服务、教学与开放数据</h3>
+							<h3 class="cv-sec-title" data-i18n-lang="en">Academic Service, Teaching &amp; Open Science</h3>
+
+							<ul class="cv-bullets" data-i18n-lang="zh">
+								<li>
+									<strong>期刊审稿（13+ 本国际期刊累计 50+ 篇）：</strong>包括 <em>Global Change Biology</em>、<em>Geography and Sustainability</em>、<em>Ecological Indicators</em>、<em>Environmental Impact Assessment Review</em>、<em>Science of the Total Environment</em>、<em>Agricultural Systems</em>、<em>Journal of Cleaner Production</em>、<em>Applied Geography</em>、<em>Journal of Environmental Management</em>、<em>Journal of Rural Studies</em>、<em>Habitat International</em> 与 <em>Cities</em>。
+								</li>
+								<li>
+									<strong>基金评审与社群组织：</strong>国家自然科学基金青年科学基金项目通讯评审专家（2026）；剑桥大学跨学科青年学者俱乐部发起人与组织者（2025–2026，举办 4 场跨学科活动、覆盖 100+ 参与者）；中国地理学大会分会场组织者；EGU 2025 大会口头/展示报告（<a class="mono" href="https://doi.org/10.5194/egusphere-egu25-2739" target="_blank" rel="noopener noreferrer">EGU25-2739 ↗</a>）。
+								</li>
+								<li>
+									<strong>教学与指导：</strong>南京大学研究生核心课《土地整治原理与方法》主讲教师（2024–至今）；开发多套交互式课堂模拟教学程序；指导本科生早期科研与大创团队（4–6 人，每周组会）并协助指导硕博士生发表 10+ 篇合作论文。
+								</li>
+								<li>
+									<strong>开放数据集与工具：</strong>在 <a href={FIGSHARE_URL} target="_blank" rel="noopener noreferrer">Figshare</a> 公开 2001–2020 年中国 250 m 稳定耕地生产力数据集；在 <a href="/tools">ai4land.org/tools</a> 与 <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a> 持续维护科研开源脚本。
+								</li>
+								<li>
+									<strong>常用方法与工具：</strong>准实验因果推断（合成双重差分、交错 DID、因果森林、贝叶斯网络）；全球贸易与生态足迹核算（FABIO MRIO、SPAM、LIFE）；卫星遥感与云端地学计算（GEE、Sentinel-2/MODIS）；R、Python、SQL、Git 与 AI 辅助可复现科研工作流。
+								</li>
+							</ul>
+
+							<ul class="cv-bullets" data-i18n-lang="en">
+								<li>
+									<strong>Journal Peer Review (50+ reviews across 13+ journals):</strong> Including <em>Global Change Biology</em>, <em>Geography and Sustainability</em>, <em>Ecological Indicators</em>, <em>Environmental Impact Assessment Review</em>, <em>Science of the Total Environment</em>, <em>Agricultural Systems</em>, <em>Journal of Cleaner Production</em>, <em>Applied Geography</em>, <em>Journal of Environmental Management</em>, <em>Journal of Rural Studies</em>, <em>Habitat International</em>, and <em>Cities</em>.
+								</li>
+								<li>
+									<strong>Grant Review &amp; Community:</strong> External Reviewer, NSFC Young Scientists Fund (2026); Founder &amp; Organizer, Interdisciplinary Academic Club, University of Cambridge (2025–2026, 4 events, 100+ participants); Session Organizer, China Geography Conference; Presenter, EGU General Assembly 2025 (<a class="mono" href="https://doi.org/10.5194/egusphere-egu25-2739" target="_blank" rel="noopener noreferrer">EGU25-2739 ↗</a>).
+								</li>
+								<li>
+									<strong>Teaching &amp; Mentoring:</strong> Lecturer for <em>Principles and Methods of Land Consolidation</em> (postgraduate core course, Nanjing University, 2024–present); builder of interactive agent-based teaching simulations; mentor for undergraduate research cohorts and co-supervisor of graduate students across 10+ co-authored papers.
+								</li>
+								<li>
+									<strong>Open Datasets &amp; Software:</strong> Published the 250 m China Stable Cropland Productivity Dataset (2001–2020) on <a href={FIGSHARE_URL} target="_blank" rel="noopener noreferrer">Figshare</a>; maintain open-source research kits at <a href="/tools">ai4land.org/tools</a> and <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>.
+								</li>
+								<li>
+									<strong>Methods &amp; Stack:</strong> Quasi-experimental causal inference (synthetic DID, staggered DID, causal forests, Bayesian networks); global trade and biodiversity footprint modeling (FABIO MRIO, SPAM, LIFE); cloud remote sensing (Google Earth Engine, Sentinel-2/MODIS); R, Python, SQL, Git, and reproducible AI research workflows.
+								</li>
+							</ul>
+						</div>
+					</section>
+				</div>
 			</div>
 		</main>
 		<Footer />
@@ -138,8 +471,8 @@ import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../
 	}
 	.about-grid {
 		display: grid;
-		grid-template-columns: 330px minmax(0, 1fr);
-		gap: 4rem;
+		grid-template-columns: 320px minmax(0, 1fr);
+		gap: 3.5rem;
 		align-items: start;
 	}
 	.dossier-rail {
@@ -147,20 +480,20 @@ import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../
 		top: calc(var(--header-h) + 28px);
 	}
 	.dossier-card {
-		padding: 1.6rem 1.55rem;
+		padding: 1.55rem 1.5rem;
 	}
 	.dossier-name {
-		font-size: 1.9rem;
+		font-size: 1.85rem;
 		margin-top: 0.7rem;
 	}
 	.dossier-en {
 		font-size: 0.84rem;
 		color: var(--ink-faint);
-		margin-bottom: 1.4rem;
+		margin-bottom: 1.3rem;
 	}
 	.dossier-meta {
-		margin: 0 0 1.35rem;
-		padding-top: 1.1rem;
+		margin: 0 0 1.25rem;
+		padding-top: 1rem;
 		border-top: 1px solid var(--rule);
 	}
 	.dossier-meta dt {
@@ -170,13 +503,13 @@ import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../
 		margin-bottom: 0.2rem;
 	}
 	.dossier-meta dd {
-		margin: 0 0 1rem;
-		font-size: 0.88rem;
+		margin: 0 0 0.95rem;
+		font-size: 0.87rem;
 		color: var(--ink-primary);
 		line-height: 1.55;
 	}
 	.dossier-emails a {
-		font-size: 0.8rem;
+		font-size: 0.79rem;
 		color: var(--ink-primary);
 		text-decoration: none;
 		word-break: break-all;
@@ -188,32 +521,166 @@ import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
-		margin-bottom: 1.35rem;
+		margin-bottom: 1.25rem;
+	}
+	.cv-download-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 38px;
+		margin-bottom: 1.1rem;
+		background: var(--accent-pine);
+		color: #ffffff;
+		border-radius: var(--radius-xs);
+		font-size: 0.78rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition: background-color 0.16s ease;
+	}
+	.cv-download-btn:hover {
+		background: var(--accent-pine-hover);
+		color: #ffffff;
+	}
+	:global(html[data-theme='dark']) .cv-download-btn {
+		color: #0b1316;
+		font-weight: 600;
 	}
 	.dossier-links {
 		display: flex;
 		flex-direction: column;
-		gap: 0.5rem;
-		padding-top: 1rem;
+		gap: 0.48rem;
+		padding-top: 0.95rem;
 		border-top: 1px solid var(--rule);
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 	}
 	.dossier-links a {
 		text-decoration: none;
 	}
-	.about-body h2 {
+
+	.about-intro h2 {
 		margin-top: 0.6rem;
 	}
 	.en-copy {
 		font-family: var(--font-serif);
-		font-size: 1.06rem;
+		font-size: 1.05rem;
 		line-height: 1.8;
+	}
+
+	/* CV 排版 */
+	.cv-root {
+		margin-top: 2.8rem;
+		padding-top: 2rem;
+		border-top: 1.5px solid var(--ink-primary);
+	}
+	.cv-top-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1.8rem;
+	}
+	.cv-heading {
+		font-size: 1.6rem;
+		margin: 0.45rem 0 0;
+	}
+	.cv-pdf-inline {
+		font-size: 0.78rem;
+		padding: 0.35rem 0.75rem;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-xs);
+		color: var(--ink-body);
+		text-decoration: none;
+	}
+	.cv-pdf-inline:hover {
+		border-color: var(--accent-pine);
+		color: var(--accent-pine);
+	}
+
+	.cv-block {
+		margin-bottom: 2.2rem;
+	}
+	.cv-sec-title {
+		font-size: 1.05rem;
+		font-weight: 600;
+		color: var(--ink-primary);
+		padding-bottom: 0.45rem;
+		margin: 0 0 1rem;
+		border-bottom: 1px solid var(--rule-strong);
+	}
+	.cv-subhead {
+		font-size: 0.9rem;
+		font-weight: 600;
+		color: var(--accent-pine);
+		margin: 1.2rem 0 0.65rem;
+	}
+	.cv-entry {
+		margin-bottom: 1rem;
+	}
+	.cv-entry-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.3rem 1rem;
+		font-size: 0.95rem;
+		color: var(--ink-primary);
+	}
+	.cv-date {
+		font-size: 0.78rem;
+		color: var(--ink-faint);
+		white-space: nowrap;
+	}
+	.cv-detail {
+		margin: 0.3rem 0 0;
+		font-size: 0.9rem;
+		line-height: 1.7;
+		color: var(--ink-muted);
+	}
+	.cv-note {
+		font-size: 0.88rem;
+		color: var(--ink-muted);
+		line-height: 1.7;
+		margin: 0 0 0.9rem;
+	}
+	.cv-bullets {
+		margin: 0.4rem 0 0;
+		padding-left: 1.2rem;
+		font-size: 0.9rem;
+		line-height: 1.78;
+		color: var(--ink-body);
+	}
+	.cv-bullets li {
+		margin-bottom: 0.5rem;
+	}
+	.pub-list {
+		margin: 0;
+		padding-left: 1.5rem;
+		font-size: 0.88rem;
+		line-height: 1.72;
+		color: var(--ink-body);
+	}
+	.pub-list li {
+		margin-bottom: 0.65rem;
+	}
+	.pub-authors {
+		color: var(--ink-primary);
+	}
+	.pub-doi {
+		font-size: 0.75rem;
+		color: var(--accent-pine);
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.pub-doi:hover {
+		text-decoration: underline;
 	}
 
 	@media (max-width: 900px) {
 		.about-grid {
 			grid-template-columns: 1fr;
-			gap: 2.4rem;
+			gap: 2.2rem;
 		}
 		.dossier-rail {
 			position: static;

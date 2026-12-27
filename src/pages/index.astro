@@ -98,6 +98,10 @@ const posts = (await getCollection('blog'))
 										<span class="tag-chip">地学制图</span>
 										<span class="tag-chip">防错小工具</span>
 									</div>
+									<div class="bio-foot mono">
+										<a href="/about#cv">完整学术简历 (CV) &rarr;</a>
+										<a href="/Bo_Han_CV.pdf" target="_blank" rel="noopener noreferrer">PDF ↗</a>
+									</div>
 								</div>
 
 								<div class="bio-panel" data-i18n-lang="en">
@@ -112,6 +116,10 @@ const posts = (await getCollection('blog'))
 										<span class="tag-chip">Spatial Causality</span>
 										<span class="tag-chip">Cartography</span>
 										<span class="tag-chip">Research Gates</span>
+									</div>
+									<div class="bio-foot mono">
+										<a href="/about#cv">Full Curriculum Vitae &rarr;</a>
+										<a href="/Bo_Han_CV.pdf" target="_blank" rel="noopener noreferrer">PDF ↗</a>
 									</div>
 								</div>
 							</div>
@@ -498,6 +506,23 @@ const posts = (await getCollection('blog'))
 		display: flex;
 		flex-wrap: wrap;
 		gap: 6px;
+	}
+	.bio-foot {
+		margin-top: 16px;
+		padding-top: 12px;
+		border-top: 1px dashed var(--rule);
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-size: 0.78rem;
+		letter-spacing: 0.04em;
+	}
+	.bio-foot a {
+		color: var(--pine);
+		text-decoration: none;
+	}
+	.bio-foot a:hover {
+		color: var(--terracotta);
 	}
 
 	/* 底部地形遥测仪器条 */
