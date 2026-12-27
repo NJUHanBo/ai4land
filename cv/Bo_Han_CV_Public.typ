@@ -124,7 +124,7 @@ Interdisciplinary land-system and conservation researcher working at the interse
 #section("Education")
 
 #entry(
-  "Ph.D. in Geography (Land Resource Management)",
+  "Ph.D. in Geography",
   "Nanjing University, China",
   "2017 – Dec 2023",
   detail: [Dissertation: #emph[The Evolution of Cropland Productivity in China's Social-Ecological Systems] (Supervisor: Prof. Xiaobin Jin).],
