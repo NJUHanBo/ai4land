@@ -96,7 +96,7 @@ const posts = (await getCollection('blog'))
 										<span class="tag-chip tag-chip--pine">土地系统科学</span>
 										<span class="tag-chip">空间因果推断</span>
 										<span class="tag-chip">地学制图</span>
-										<span class="tag-chip">科研硬卡点</span>
+										<span class="tag-chip">防错小工具</span>
 									</div>
 								</div>
 
@@ -160,7 +160,7 @@ const posts = (await getCollection('blog'))
 						<h2 class="band-title" data-i18n-lang="zh">最新文章</h2>
 						<h2 class="band-title" data-i18n-lang="en">Latest Writing</h2>
 						<p class="band-note" data-i18n-lang="zh">
-							聚焦地球科学实证研究中的方法论边界、审图规范与 AI 协作硬卡点，尽量做到每篇都能直接复现或照单核查。
+							聚焦地球科学实证研究中的方法论边界、出图规范与日常防错小习惯，尽量做到每篇都能直接复现或照着检查。
 						</p>
 						<p class="band-note" data-i18n-lang="en">
 							Practical notes on methodological boundaries, publication cartography, and deterministic
@@ -227,14 +227,14 @@ const posts = (await getCollection('blog'))
 						<h2 class="band-title" data-i18n-lang="en">Open-Source Kits &amp; Templates</h2>
 					</div>
 					<a class="rail-link mono" href="/tools">
-						<span data-i18n-lang="zh">查看全部说明与用法 &rarr;</span>
-						<span data-i18n-lang="en">View all specifications &rarr;</span>
+						<span data-i18n-lang="zh">查看全部 {KITS.length} 项工具与用法 &rarr;</span>
+						<span data-i18n-lang="en">View all {KITS.length} kits &amp; specs &rarr;</span>
 					</a>
 				</div>
 
 				<div class="kits-grid">
 					{
-						KITS.map((kit) => (
+						KITS.slice(0, 6).map((kit) => (
 							<article class="spec-card kit-card">
 								<div class="kit-head">
 									<span class="kit-code mono">{kit.code}</span>
