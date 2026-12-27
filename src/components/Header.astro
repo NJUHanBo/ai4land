@@ -1,5 +1,5 @@
 ---
-import { GITHUB_URL, SITE_TITLE } from '../consts';
+import { GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
 import CommandPalette from './CommandPalette.astro';
 import HeaderLink from './HeaderLink.astro';
 ---
@@ -28,28 +28,47 @@ import HeaderLink from './HeaderLink.astro';
 				/>
 				<circle cx="34.2" cy="32.6" r="3" fill="var(--accent-terra)" />
 			</svg>
-			<span class="brand-text">{SITE_TITLE}</span>
+			<span class="brand-text" data-i18n-lang="zh">{SITE_TITLE}</span>
+			<span class="brand-text" data-i18n-lang="en">{SITE_TITLE_EN}</span>
 			<span class="brand-coord mono">32°N 118°E</span>
 		</a>
 
 		<nav class="main-nav" aria-label="主导航">
-			<HeaderLink href="/">首页</HeaderLink>
-			<HeaderLink href="/blog">文章</HeaderLink>
-			<HeaderLink href="/tools">开源工具</HeaderLink>
-			<HeaderLink href="/about">关于</HeaderLink>
+			<HeaderLink href="/">
+				<span data-i18n-lang="zh">首页</span>
+				<span data-i18n-lang="en">Home</span>
+			</HeaderLink>
+			<HeaderLink href="/blog">
+				<span data-i18n-lang="zh">文章</span>
+				<span data-i18n-lang="en">Writing</span>
+			</HeaderLink>
+			<HeaderLink href="/tools">
+				<span data-i18n-lang="zh">开源工具</span>
+				<span data-i18n-lang="en">Tools</span>
+			</HeaderLink>
+			<HeaderLink href="/about">
+				<span data-i18n-lang="zh">关于</span>
+				<span data-i18n-lang="en">About</span>
+			</HeaderLink>
 		</nav>
 
 		<div class="header-actions">
-			<button type="button" class="cmd-trigger" data-open-cmd aria-label="打开站内检索">
+			<button type="button" class="cmd-trigger" data-open-cmd aria-label="站内检索 / Search">
 				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
 					<circle cx="11" cy="11" r="7" />
 					<path d="m20 20-3.5-3.5" />
 				</svg>
-				<span class="cmd-label">检索</span>
+				<span class="cmd-label" data-i18n-lang="zh">检索</span>
+				<span class="cmd-label" data-i18n-lang="en">Search</span>
 				<kbd class="mono">⌘K</kbd>
 			</button>
 
-			<button type="button" id="theme-toggle" class="icon-btn" aria-label="切换浅色或深色主题" title="切换浅色/深色">
+			<div class="lang-toggle mono" role="group" aria-label="语言切换 / Language">
+				<button type="button" class="lang-seg" data-set-lang="zh" aria-pressed="true">中</button>
+				<button type="button" class="lang-seg" data-set-lang="en" aria-pressed="false">EN</button>
+			</div>
+
+			<button type="button" id="theme-toggle" class="icon-btn" aria-label="切换浅色或深色主题 / Toggle theme" title="浅色 / 深色">
 				<svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
 					<circle cx="12" cy="12" r="4.2" />
 					<path d="M12 2v2.4M12 19.6V22M4.93 4.93l1.7 1.7M17.37 17.37l1.7 1.7M2 12h2.4M19.6 12H22M4.93 19.07l1.7-1.7M17.37 6.63l1.7-1.7" />
@@ -94,7 +113,7 @@ import HeaderLink from './HeaderLink.astro';
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 16px;
+		gap: 14px;
 	}
 	.brand {
 		display: inline-flex;
@@ -136,18 +155,18 @@ import HeaderLink from './HeaderLink.astro';
 	.main-nav {
 		display: flex;
 		align-items: center;
-		gap: 24px;
+		gap: 22px;
 	}
 	.header-actions {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 7px;
 	}
 	.cmd-trigger {
 		appearance: none;
 		display: inline-flex;
 		align-items: center;
-		gap: 7px;
+		gap: 6px;
 		height: 32px;
 		padding: 0 9px;
 		border: 1px solid var(--rule);
@@ -157,10 +176,7 @@ import HeaderLink from './HeaderLink.astro';
 		font-family: var(--font-sans);
 		font-size: 0.8rem;
 		cursor: pointer;
-		transition:
-			border-color 0.18s ease,
-			color 0.18s ease,
-			background-color 0.18s ease;
+		transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 	}
 	.cmd-trigger:hover {
 		border-color: var(--accent-pine);
@@ -174,6 +190,43 @@ import HeaderLink from './HeaderLink.astro';
 		background: var(--bg-paper);
 		color: var(--ink-muted);
 	}
+
+	/* 全站语言切换分段控件 */
+	.lang-toggle {
+		display: inline-flex;
+		align-items: center;
+		height: 32px;
+		padding: 2px;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-sm);
+		background: var(--bg-surface);
+	}
+	.lang-seg {
+		appearance: none;
+		border: none;
+		background: transparent;
+		color: var(--ink-muted);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 500;
+		height: 26px;
+		padding: 0 8px;
+		border-radius: 2px;
+		cursor: pointer;
+		transition: background-color 0.16s ease, color 0.16s ease;
+	}
+	.lang-seg:hover {
+		color: var(--ink-primary);
+	}
+	.lang-seg.is-active {
+		background: var(--accent-pine);
+		color: #ffffff;
+	}
+	:global(html[data-theme='dark']) .lang-seg.is-active {
+		color: #0b1316;
+		font-weight: 600;
+	}
+
 	.icon-btn {
 		appearance: none;
 		display: inline-flex;
@@ -187,17 +240,13 @@ import HeaderLink from './HeaderLink.astro';
 		color: var(--ink-muted);
 		cursor: pointer;
 		text-decoration: none;
-		transition:
-			border-color 0.18s ease,
-			color 0.18s ease,
-			background-color 0.18s ease;
+		transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 	}
 	.icon-btn:hover {
 		border-color: var(--accent-pine);
 		color: var(--accent-pine);
 	}
 
-	/* 主题图标切换 */
 	.icon-sun {
 		display: none;
 	}
@@ -211,7 +260,7 @@ import HeaderLink from './HeaderLink.astro';
 		display: none;
 	}
 
-	@media (max-width: 900px) {
+	@media (max-width: 960px) {
 		.brand-coord {
 			display: none;
 		}
@@ -219,38 +268,51 @@ import HeaderLink from './HeaderLink.astro';
 			display: none;
 		}
 	}
-	@media (max-width: 680px) {
+	@media (max-width: 720px) {
 		.main-nav {
-			gap: 14px;
+			gap: 13px;
 		}
 		.gh-link {
 			display: none;
 		}
 		.brand-text {
-			font-size: 0.96rem;
+			font-size: 0.94rem;
 		}
 	}
-	@media (max-width: 520px) {
+	@media (max-width: 560px) {
 		.cmd-trigger kbd {
 			display: none;
 		}
 		.main-nav {
-			gap: 11px;
+			gap: 10px;
+		}
+		.lang-seg {
+			padding: 0 6px;
 		}
 	}
 </style>
 
 <script>
-	function bindThemeToggle() {
-		const btn = document.getElementById('theme-toggle');
-		if (!btn || btn.dataset.bound === '1') return;
-		btn.dataset.bound = '1';
-		btn.addEventListener('click', () => {
-			const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-			const next = current === 'dark' ? 'light' : 'dark';
-			document.documentElement.setAttribute('data-theme', next);
-			localStorage.setItem('hanbo-theme', next);
+	function bindHeaderControls() {
+		const themeBtn = document.getElementById('theme-toggle');
+		if (themeBtn && themeBtn.dataset.bound !== '1') {
+			themeBtn.dataset.bound = '1';
+			themeBtn.addEventListener('click', () => {
+				const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+				const next = current === 'dark' ? 'light' : 'dark';
+				document.documentElement.setAttribute('data-theme', next);
+				localStorage.setItem('hanbo-theme', next);
+			});
+		}
+
+		document.querySelectorAll<HTMLButtonElement>('[data-set-lang]').forEach((btn) => {
+			if (btn.dataset.bound === '1') return;
+			btn.dataset.bound = '1';
+			btn.addEventListener('click', () => {
+				const nextLang = btn.dataset.setLang === 'en' ? 'en' : 'zh';
+				(window as any).__hanboSetLang?.(nextLang);
+			});
 		});
 	}
-	document.addEventListener('astro:page-load', bindThemeToggle);
+	document.addEventListener('astro:page-load', bindHeaderControls);
 </script>

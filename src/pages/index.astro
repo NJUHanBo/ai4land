@@ -5,23 +5,31 @@ import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
 import TopoHeroCanvas from '../components/TopoHeroCanvas.astro';
-import { GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { GITHUB_URL, SITE_DESCRIPTION, SITE_TITLE, SITE_TITLE_EN } from '../consts';
 import { KITS } from '../data/kits';
 import { estimateReadingStats } from '../utils/posts';
 
+const enPosts = await getCollection('blogEn');
+const enMap = new Map(enPosts.map((p) => [p.id, p]));
+
 const posts = (await getCollection('blog'))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.map((post, idx) => ({
-		...post,
-		indexLabel: String(idx + 1).padStart(2, '0'),
-		stats: estimateReadingStats(post.body),
-	}));
+	.map((post, idx) => {
+		const en = enMap.get(post.id);
+		return {
+			...post,
+			enData: en?.data || null,
+			indexLabel: String(idx + 1).padStart(2, '0'),
+			statsZh: estimateReadingStats(post.body),
+			statsEn: estimateReadingStats(en?.body || post.body),
+		};
+	});
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={SITE_TITLE} titleEn={SITE_TITLE_EN} description={SITE_DESCRIPTION} />
 	</head>
 	<body>
 		<Header />
@@ -35,20 +43,34 @@ const posts = (await getCollection('blog'))
 					<div class="hero-grid">
 						<div class="hero-left">
 							<div class="eyebrow">EARTH &amp; LAND-SYSTEM SCIENCE · NANJING</div>
-							<h1 class="hero-title">
+							<h1 class="hero-title" data-i18n-lang="zh">
 								地球科学、空间因果<br />
 								与可复现 AI 科研工作流
 							</h1>
-							<p class="hero-affil">
+							<h1 class="hero-title hero-title--en" data-i18n-lang="en">
+								Earth Science, Spatial Causality<br />
+								&amp; Reproducible AI Workflows
+							</h1>
+
+							<p class="hero-affil" data-i18n-lang="zh">
 								<span class="status-dot" aria-hidden="true"></span>
 								韩博 · 南京大学地理与海洋科学学院科研人员
 							</p>
+							<p class="hero-affil" data-i18n-lang="en">
+								<span class="status-dot" aria-hidden="true"></span>
+								Han Bo · School of Geography and Ocean Science, Nanjing University
+							</p>
+
 							<div class="hero-cta">
 								<a class="btn btn-primary" href="/blog">
-									阅读研究笔记
+									<span data-i18n-lang="zh">阅读研究笔记</span>
+									<span data-i18n-lang="en">Read Research Notes</span>
 									<span aria-hidden="true">&rarr;</span>
 								</a>
-								<a class="btn btn-secondary" href="/tools">开源工具包</a>
+								<a class="btn btn-secondary" href="/tools">
+									<span data-i18n-lang="zh">开源工具包</span>
+									<span data-i18n-lang="en">Open-Source Kits</span>
+								</a>
 								<a
 									class="btn btn-ghost mono"
 									href={GITHUB_URL}
@@ -64,32 +86,34 @@ const posts = (await getCollection('blog'))
 							<div class="bio-card">
 								<div class="bio-card__head">
 									<span class="mono bio-card__code">FIELD BRIEF // 00</span>
-									<div class="lang-switch" role="tablist" aria-label="简介语言切换">
-										<button type="button" class="lang-btn is-active" data-bio-lang="zh" role="tab" aria-selected="true">中文</button>
-										<button type="button" class="lang-btn" data-bio-lang="en" role="tab" aria-selected="false">EN</button>
-									</div>
+									<span class="mono bio-card__loc">NJU · CAMBRIDGE</span>
 								</div>
 
-								<div class="bio-panel" data-bio-panel="zh">
+								<div class="bio-panel" data-i18n-lang="zh">
 									<p>
 										长期研究土地系统科学、空间因果推断、农业景观演化与生物多样性保护。这个站点用来把日常科研里真正跑通的开源脚本、地学出图规范、数据防错检查单，以及用 AI 辅助实证研究时踩过的坑，脱敏整理成同行和研究生拿去就能用的文章与代码。
 									</p>
+									<div class="bio-tags">
+										<span class="tag-chip tag-chip--pine">土地系统科学</span>
+										<span class="tag-chip">空间因果推断</span>
+										<span class="tag-chip">地学制图</span>
+										<span class="tag-chip">科研硬卡点</span>
+									</div>
 								</div>
 
-								<div class="bio-panel" data-bio-panel="en" hidden>
+								<div class="bio-panel" data-i18n-lang="en">
 									<p class="bio-en">
-										Han Bo — Researcher at the School of Geography and Ocean Science, Nanjing
-										University (former visiting researcher at the University of Cambridge). Open
-										workflows, reproducible geospatial verification tools, and honest notes on using
-										AI agents responsibly in Earth and land-system science.
+										Researcher at Nanjing University and former visiting researcher at the University
+										of Cambridge. This site shares field-tested open-source scripts, publication
+										cartography standards, data conservation gates, and candid notes on using AI
+										agents responsibly in Earth and land-system science.
 									</p>
-								</div>
-
-								<div class="bio-tags">
-									<span class="tag-chip tag-chip--pine">土地系统科学</span>
-									<span class="tag-chip">空间因果推断</span>
-									<span class="tag-chip">地学制图</span>
-									<span class="tag-chip">科研硬卡点</span>
+									<div class="bio-tags">
+										<span class="tag-chip tag-chip--pine">Land-System Science</span>
+										<span class="tag-chip">Spatial Causality</span>
+										<span class="tag-chip">Cartography</span>
+										<span class="tag-chip">Research Gates</span>
+									</div>
 								</div>
 							</div>
 						</div>
@@ -123,21 +147,30 @@ const posts = (await getCollection('blog'))
 							<canvas id="topo-sparkline" width="128" height="26" aria-hidden="true"></canvas>
 						</div>
 
-						<div class="hud-hint mono">移动光标探测等高线 · 点击发射扫描波</div>
+						<div class="hud-hint mono" data-i18n-lang="zh">移动光标探测等高线 · 点击发射扫描波</div>
+						<div class="hud-hint mono" data-i18n-lang="en">Move cursor to slice contours · Click for scan pulse</div>
 					</div>
 				</div>
 			</section>
 
-			<!-- 01 / 最新文章：期刊编目式不对称双栏 -->
+			<!-- 01 / 最新文章 -->
 			<section class="home-section container reveal">
 				<div class="asymmetric-band">
 					<aside class="band-rail">
 						<span class="eyebrow">01 / RESEARCH NOTES</span>
-						<h2 class="band-title">最新文章</h2>
-						<p class="band-note">
+						<h2 class="band-title" data-i18n-lang="zh">最新文章</h2>
+						<h2 class="band-title" data-i18n-lang="en">Latest Writing</h2>
+						<p class="band-note" data-i18n-lang="zh">
 							聚焦地球科学实证研究中的方法论边界、审图规范与 AI 协作硬卡点，尽量做到每篇都能直接复现或照单核查。
 						</p>
-						<a class="rail-link mono" href="/blog">全部文章 ({posts.length}) &rarr;</a>
+						<p class="band-note" data-i18n-lang="en">
+							Practical notes on methodological boundaries, publication cartography, and deterministic
+							AI research gates—written to be reproducible and directly usable in active projects.
+						</p>
+						<a class="rail-link mono" href="/blog">
+							<span data-i18n-lang="zh">全部文章 ({posts.length}) &rarr;</span>
+							<span data-i18n-lang="en">All notes ({posts.length}) &rarr;</span>
+						</a>
 					</aside>
 
 					<ol class="catalog-list">
@@ -148,19 +181,35 @@ const posts = (await getCollection('blog'))
 										<div class="catalog-meta mono">
 											<span class="catalog-num">{post.indexLabel}</span>
 											<FormattedDate date={post.data.pubDate} />
-											<span class="catalog-read">{post.stats.minutes} min read</span>
+											<span class="catalog-read" data-i18n-lang="zh">
+												{post.statsZh.minutes} 分钟阅读
+											</span>
+											<span class="catalog-read" data-i18n-lang="en">
+												{post.statsEn.minutes} min read
+											</span>
 											{post.data.category && (
-												<span class="tag-chip tag-chip--pine">{post.data.category}</span>
+												<span class="tag-chip tag-chip--pine" data-i18n-lang="zh">
+													{post.data.category}
+												</span>
+											)}
+											{(post.enData?.category || post.data.category) && (
+												<span class="tag-chip tag-chip--pine" data-i18n-lang="en">
+													{post.enData?.category || post.data.category}
+												</span>
 											)}
 										</div>
 										<div class="catalog-body">
 											<h3 class="catalog-title">
-												<span>{post.data.title}</span>
+												<span data-i18n-lang="zh">{post.data.title}</span>
+												<span data-i18n-lang="en">{post.enData?.title || post.data.title}</span>
 												<span class="catalog-arrow" aria-hidden="true">
 													&rarr;
 												</span>
 											</h3>
-											<p class="catalog-desc">{post.data.description}</p>
+											<p class="catalog-desc" data-i18n-lang="zh">{post.data.description}</p>
+											<p class="catalog-desc" data-i18n-lang="en">
+												{post.enData?.description || post.data.description}
+											</p>
 										</div>
 									</a>
 								</li>
@@ -170,14 +219,18 @@ const posts = (await getCollection('blog'))
 				</div>
 			</section>
 
-			<!-- 02 / 开源工具：两列规格铭牌网格 -->
+			<!-- 02 / 开源工具 -->
 			<section class="home-section container reveal">
 				<div class="section-bar">
 					<div>
 						<span class="eyebrow">02 / OPEN-SOURCE KITS</span>
-						<h2 class="band-title">开源工具与科研模板</h2>
+						<h2 class="band-title" data-i18n-lang="zh">开源工具与科研模板</h2>
+						<h2 class="band-title" data-i18n-lang="en">Open-Source Kits &amp; Templates</h2>
 					</div>
-					<a class="rail-link mono" href="/tools">查看全部说明与用法 &rarr;</a>
+					<a class="rail-link mono" href="/tools">
+						<span data-i18n-lang="zh">查看全部说明与用法 &rarr;</span>
+						<span data-i18n-lang="en">View all specifications &rarr;</span>
+					</a>
 				</div>
 
 				<div class="kits-grid">
@@ -186,11 +239,15 @@ const posts = (await getCollection('blog'))
 							<article class="spec-card kit-card">
 								<div class="kit-head">
 									<span class="kit-code mono">{kit.code}</span>
-									<span class="tag-chip">{kit.stack}</span>
+									<span class="tag-chip" data-i18n-lang="zh">{kit.stack}</span>
+									<span class="tag-chip" data-i18n-lang="en">{kit.enStack}</span>
 								</div>
-								<h3 class="kit-title">{kit.name}</h3>
-								<div class="kit-en mono">{kit.enName}</div>
-								<p class="kit-summary">{kit.summary}</p>
+								<h3 class="kit-title" data-i18n-lang="zh">{kit.name}</h3>
+								<h3 class="kit-title" data-i18n-lang="en">{kit.enName}</h3>
+								<div class="kit-en mono" data-i18n-lang="zh">{kit.enName}</div>
+								<div class="kit-en mono" data-i18n-lang="en">{kit.enCategory}</div>
+								<p class="kit-summary" data-i18n-lang="zh">{kit.summary}</p>
+								<p class="kit-summary" data-i18n-lang="en">{kit.enSummary}</p>
 
 								<div class="kit-path-bar">
 									<code class="mono">{kit.repoPath}</code>
@@ -198,15 +255,19 @@ const posts = (await getCollection('blog'))
 										type="button"
 										class="copy-mini mono"
 										data-copy-text={kit.snippet}
-										title="复制运行命令"
+										title="复制运行命令 / Copy command"
 									>
-										复制命令
+										<span data-i18n-lang="zh">复制命令</span>
+										<span data-i18n-lang="en">Copy CLI</span>
 									</button>
 								</div>
 
 								<div class="kit-links mono">
 									{kit.articleHref && (
-										<a href={kit.articleHref}>原理与实操 &rarr;</a>
+										<a href={kit.articleHref}>
+											<span data-i18n-lang="zh">原理与实操 &rarr;</span>
+											<span data-i18n-lang="en">Read guide &rarr;</span>
+										</a>
 									)}
 									<a href={kit.githubHref} target="_blank" rel="noopener noreferrer">
 										GitHub ↗
@@ -218,28 +279,43 @@ const posts = (await getCollection('blog'))
 				</div>
 			</section>
 
-			<!-- 03 / 方法底线：三栏细线索引条 -->
+			<!-- 03 / 方法底线 -->
 			<section class="home-section container reveal">
 				<div class="principles-box">
 					<div class="principle-col">
 						<span class="mono principle-idx">I · CAUSAL HONESTY</span>
-						<h3>先划红线，再借速度</h3>
-						<p>
+						<h3 data-i18n-lang="zh">先划红线，再借速度</h3>
+						<h3 data-i18n-lang="en">Draw the Red Line First</h3>
+						<p data-i18n-lang="zh">
 							观测数据的因果推断绝不交由黑盒循环刷显著性；把自动迭代反转成「过夜找茬器」，专找方法的失效边界。
+						</p>
+						<p data-i18n-lang="en">
+							Never hand observational causal inference to autonomous loops chasing p-values. Invert
+							iteration into an overnight stress-tester built to expose where estimators break.
 						</p>
 					</div>
 					<div class="principle-col">
 						<span class="mono principle-idx">II · CARTOGRAPHIC CLARITY</span>
-						<h3>三层分工，一图一事</h3>
-						<p>
+						<h3 data-i18n-lang="zh">三层分工，一图一事</h3>
+						<h3 data-i18n-lang="en">Three Layers, One Claim</h3>
+						<p data-i18n-lang="zh">
 							数据处理与画图脚本硬拆开，前景最多两组色相，全国地图严守投影与国界合规，定稿前按真实印刷尺寸肉眼核验。
+						</p>
+						<p data-i18n-lang="en">
+							Decouple compute from plotting, cap foreground data at two hues, enforce compliant map
+							projections and boundaries, and inspect every export at real journal print width.
 						</p>
 					</div>
 					<div class="principle-col">
 						<span class="mono principle-idx">III · DETERMINISTIC GATES</span>
-						<h3>把纪律写进程序卡点</h3>
-						<p>
+						<h3 data-i18n-lang="zh">把纪律写进程序卡点</h3>
+						<h3 data-i18n-lang="en">Encode Rigor as Hard Gates</h3>
+						<p data-i18n-lang="zh">
 							靠口头提醒模型总会漏网；用零依赖守恒检查、只读基准锁和文稿数字防漂移脚本，让硬核校验在每次改动后自动触发。
+						</p>
+						<p data-i18n-lang="en">
+							Prompt reminders always leak under complexity. Replace them with zero-dependency
+							conservation checks, read-only test locks, and automated manuscript number audits.
 						</p>
 					</div>
 				</div>
@@ -294,6 +370,10 @@ const posts = (await getCollection('blog'))
 		font-size: clamp(2.05rem, 3.6vw, 3rem);
 		line-height: 1.22;
 		letter-spacing: -0.02em;
+	}
+	.hero-title--en {
+		font-size: clamp(2rem, 3.4vw, 2.85rem);
+		line-height: 1.16;
 	}
 	.hero-affil {
 		margin: 1.25rem 0 1.85rem;
@@ -384,35 +464,14 @@ const posts = (await getCollection('blog'))
 		margin-bottom: 1rem;
 		border-bottom: 1px solid var(--rule);
 	}
-	.bio-card__code {
+	.bio-card__code,
+	.bio-card__loc {
 		font-size: 0.72rem;
 		letter-spacing: 0.1em;
 		color: var(--ink-faint);
 	}
-	.lang-switch {
-		display: inline-flex;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius-xs);
-		overflow: hidden;
-	}
-	.lang-btn {
-		appearance: none;
-		border: none;
-		background: transparent;
-		color: var(--ink-muted);
-		font-family: var(--font-mono);
-		font-size: 0.7rem;
-		padding: 3px 9px;
-		cursor: pointer;
-		transition: background-color 0.15s ease, color 0.15s ease;
-	}
-	.lang-btn.is-active {
-		background: var(--accent-pine);
-		color: #ffffff;
-	}
-	:global(html[data-theme='dark']) .lang-btn.is-active {
-		color: #0b1316;
-		font-weight: 600;
+	.bio-card__loc {
+		color: var(--accent-pine);
 	}
 	.bio-panel p {
 		font-size: 0.94rem;
@@ -422,7 +481,7 @@ const posts = (await getCollection('blog'))
 	}
 	.bio-en {
 		font-family: var(--font-serif);
-		font-size: 1rem !important;
+		font-size: 1.02rem !important;
 		line-height: 1.68 !important;
 	}
 	.bio-tags {
@@ -492,12 +551,10 @@ const posts = (await getCollection('blog'))
 		letter-spacing: 0.02em;
 	}
 
-	/* 通用版块间距 */
 	.home-section {
 		margin-top: 4.8rem;
 	}
 
-	/* 01 不对称期刊目录 */
 	.asymmetric-band {
 		display: grid;
 		grid-template-columns: 300px minmax(0, 1fr);
@@ -543,7 +600,7 @@ const posts = (await getCollection('blog'))
 	.catalog-link {
 		position: relative;
 		display: grid;
-		grid-template-columns: 165px minmax(0, 1fr);
+		grid-template-columns: 175px minmax(0, 1fr);
 		gap: 1.5rem;
 		padding: 1.65rem 0.5rem 1.65rem 1rem;
 		text-decoration: none;
@@ -617,7 +674,6 @@ const posts = (await getCollection('blog'))
 		line-height: 1.72;
 	}
 
-	/* 02 开源工具两列网格 */
 	.section-bar {
 		display: flex;
 		align-items: flex-end;
@@ -716,7 +772,6 @@ const posts = (await getCollection('blog'))
 		font-weight: 500;
 	}
 
-	/* 03 原则条 */
 	.principles-box {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -752,7 +807,6 @@ const posts = (await getCollection('blog'))
 		line-height: 1.72;
 	}
 
-	/* 响应式 */
 	@media (max-width: 980px) {
 		.hero-grid {
 			grid-template-columns: 1fr;
@@ -802,27 +856,3 @@ const posts = (await getCollection('blog'))
 		}
 	}
 </style>
-
-<script>
-	function bindBioLangTabs() {
-		const btns = document.querySelectorAll<HTMLButtonElement>('[data-bio-lang]');
-		const panels = document.querySelectorAll<HTMLElement>('[data-bio-panel]');
-		if (!btns.length) return;
-		btns.forEach((btn) => {
-			if (btn.dataset.bound === '1') return;
-			btn.dataset.bound = '1';
-			btn.addEventListener('click', () => {
-				const lang = btn.dataset.bioLang;
-				btns.forEach((b) => {
-					const active = b.dataset.bioLang === lang;
-					b.classList.toggle('is-active', active);
-					b.setAttribute('aria-selected', String(active));
-				});
-				panels.forEach((p) => {
-					p.hidden = p.dataset.bioPanel !== lang;
-				});
-			});
-		});
-	}
-	document.addEventListener('astro:page-load', bindBioLangTabs);
-</script>

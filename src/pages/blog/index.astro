@@ -4,46 +4,75 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { SITE_DESCRIPTION, SITE_TITLE, SITE_TITLE_EN } from '../../consts';
 import { estimateReadingStats } from '../../utils/posts';
+
+const enPosts = await getCollection('blogEn');
+const enMap = new Map(enPosts.map((p) => [p.id, p]));
 
 const posts = (await getCollection('blog'))
 	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-	.map((post, idx) => ({
-		...post,
-		indexLabel: String(idx + 1).padStart(2, '0'),
-		stats: estimateReadingStats(post.body),
-	}));
+	.map((post, idx) => {
+		const en = enMap.get(post.id);
+		return {
+			...post,
+			enData: en?.data || null,
+			indexLabel: String(idx + 1).padStart(2, '0'),
+			statsZh: estimateReadingStats(post.body),
+			statsEn: estimateReadingStats(en?.body || post.body),
+		};
+	});
 
-const categories = Array.from(
-	new Set(posts.map((p) => p.data.category).filter((c): c is string => Boolean(c))),
+const categoryPairs = Array.from(
+	new Map(
+		posts
+			.filter((p) => Boolean(p.data.category))
+			.map((p) => [
+				p.data.category as string,
+				{
+					zh: p.data.category as string,
+					en: p.enData?.category || (p.data.category as string),
+				},
+			]),
+	).values(),
 );
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={`文章 · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<BaseHead
+			title={`文章 · ${SITE_TITLE}`}
+			titleEn={`Writing · ${SITE_TITLE_EN}`}
+			description={SITE_DESCRIPTION}
+		/>
 	</head>
 	<body>
 		<Header />
 		<main class="container page-shell">
 			<header class="page-head">
 				<span class="eyebrow">ARCHIVE // RESEARCH NOTES</span>
-				<h1>全部文章</h1>
-				<p class="page-lead">
+				<h1 data-i18n-lang="zh">全部文章</h1>
+				<h1 data-i18n-lang="en">Writing Archive</h1>
+				<p class="page-lead" data-i18n-lang="zh">
 					聚焦地球科学实证研究中的方法论边界、出图审图规范与 AI 协作硬卡点，尽量做到每篇都能直接复现或照着检查。
+				</p>
+				<p class="page-lead" data-i18n-lang="en">
+					Notes on empirical Earth science methodology, publication cartography standards, and
+					deterministic verification gates for AI-assisted research.
 				</p>
 
 				<div class="filter-bar">
-					<div class="filter-pills" role="group" aria-label="按主题筛选">
+					<div class="filter-pills" role="group" aria-label="按主题筛选 / Filter by topic">
 						<button type="button" class="filter-btn is-active" data-cat-filter="ALL">
-							全部 ({posts.length})
+							<span data-i18n-lang="zh">全部 ({posts.length})</span>
+							<span data-i18n-lang="en">All ({posts.length})</span>
 						</button>
 						{
-							categories.map((cat) => (
-								<button type="button" class="filter-btn" data-cat-filter={cat}>
-									{cat}
+							categoryPairs.map((cat) => (
+								<button type="button" class="filter-btn" data-cat-filter={cat.zh}>
+									<span data-i18n-lang="zh">{cat.zh}</span>
+									<span data-i18n-lang="en">{cat.en}</span>
 								</button>
 							))
 						}
@@ -53,7 +82,9 @@ const categories = Array.from(
 						class="filter-input"
 						type="search"
 						placeholder="快速筛标题或关键词..."
-						aria-label="快速筛标题或关键词"
+						data-placeholder-zh="快速筛标题或关键词..."
+						data-placeholder-en="Filter by title or keyword..."
+						aria-label="快速筛标题或关键词 / Filter notes"
 					/>
 				</div>
 			</header>
@@ -64,18 +95,21 @@ const categories = Array.from(
 						<li
 							class="archive-row"
 							data-category={post.data.category || ''}
-							data-search={`${post.data.title} ${post.data.description} ${(post.data.tags || []).join(' ')}`.toLowerCase()}
+							data-search={`${post.data.title} ${post.enData?.title || ''} ${post.data.description} ${post.enData?.description || ''} ${(post.data.tags || []).join(' ')} ${(post.enData?.tags || []).join(' ')}`.toLowerCase()}
 						>
 							<a class="archive-link" href={`/blog/${post.id}/`}>
 								<div class="archive-meta mono">
 									<span class="archive-num">{post.indexLabel}</span>
 									<FormattedDate date={post.data.pubDate} />
-									<span class="archive-stat">
-										{post.stats.minutes} min · {post.stats.chars.toLocaleString()} 字
+									<span class="archive-stat" data-i18n-lang="zh">
+										{post.statsZh.minutes} 分钟 · {post.statsZh.chars.toLocaleString()} 字
+									</span>
+									<span class="archive-stat" data-i18n-lang="en">
+										{post.statsEn.minutes} min · {post.statsEn.chars.toLocaleString()} words
 									</span>
 								</div>
 								<div class="archive-main">
-									<div class="archive-top">
+									<div class="archive-top" data-i18n-lang="zh">
 										{post.data.category && (
 											<span class="tag-chip tag-chip--pine">{post.data.category}</span>
 										)}
@@ -83,20 +117,38 @@ const categories = Array.from(
 											<span class="tag-chip">{t}</span>
 										))}
 									</div>
+									<div class="archive-top" data-i18n-lang="en">
+										{(post.enData?.category || post.data.category) && (
+											<span class="tag-chip tag-chip--pine">
+												{post.enData?.category || post.data.category}
+											</span>
+										)}
+										{(post.enData?.tags || post.data.tags || []).map((t) => (
+											<span class="tag-chip">{t}</span>
+										))}
+									</div>
+
 									<h2 class="archive-title">
-										<span>{post.data.title}</span>
+										<span data-i18n-lang="zh">{post.data.title}</span>
+										<span data-i18n-lang="en">{post.enData?.title || post.data.title}</span>
 										<span class="archive-arrow" aria-hidden="true">
 											&rarr;
 										</span>
 									</h2>
-									<p class="archive-desc">{post.data.description}</p>
+									<p class="archive-desc" data-i18n-lang="zh">{post.data.description}</p>
+									<p class="archive-desc" data-i18n-lang="en">
+										{post.enData?.description || post.data.description}
+									</p>
 								</div>
 							</a>
 						</li>
 					))
 				}
 			</ol>
-			<p id="archive-empty" class="archive-empty" hidden>当前筛选条件下没有匹配的文章。</p>
+			<p id="archive-empty" class="archive-empty" hidden>
+				<span data-i18n-lang="zh">当前筛选条件下没有匹配的文章。</span>
+				<span data-i18n-lang="en">No notes match the current filter.</span>
+			</p>
 		</main>
 		<Footer />
 	</body>

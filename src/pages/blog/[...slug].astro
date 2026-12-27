@@ -7,27 +7,63 @@ export async function getStaticPaths() {
 	const posts = (await getCollection('blog')).sort(
 		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 	);
-	return posts.map((post, idx) => ({
-		params: { slug: post.id },
-		props: {
-			post,
-			prevPost: posts[idx + 1] ? { id: posts[idx + 1].id, title: posts[idx + 1].data.title } : null,
-			nextPost: posts[idx - 1] ? { id: posts[idx - 1].id, title: posts[idx - 1].data.title } : null,
-		},
-	}));
+	const enPosts = await getCollection('blogEn');
+	const enMap = new Map(enPosts.map((p) => [p.id, p]));
+
+	return posts.map((post, idx) => {
+		const prev = posts[idx + 1];
+		const next = posts[idx - 1];
+		return {
+			params: { slug: post.id },
+			props: {
+				post,
+				enPost: enMap.get(post.id) || null,
+				prevPost: prev
+					? {
+							id: prev.id,
+							title: prev.data.title,
+							titleEn: enMap.get(prev.id)?.data.title || prev.data.title,
+						}
+					: null,
+				nextPost: next
+					? {
+							id: next.id,
+							title: next.data.title,
+							titleEn: enMap.get(next.id)?.data.title || next.data.title,
+						}
+					: null,
+			},
+		};
+	});
 }
 
 interface Props {
 	post: CollectionEntry<'blog'>;
-	prevPost: { id: string; title: string } | null;
-	nextPost: { id: string; title: string } | null;
+	enPost: CollectionEntry<'blogEn'> | null;
+	prevPost: { id: string; title: string; titleEn: string } | null;
+	nextPost: { id: string; title: string; titleEn: string } | null;
 }
 
-const { post, prevPost, nextPost } = Astro.props;
-const { Content, headings } = await render(post);
-const stats = estimateReadingStats(post.body);
+const { post, enPost, prevPost, nextPost } = Astro.props;
+const renderedZh = await render(post);
+const renderedEn = enPost ? await render(enPost) : null;
+const ContentZh = renderedZh.Content;
+const ContentEn = renderedEn ? renderedEn.Content : renderedZh.Content;
+
+const statsZh = estimateReadingStats(post.body);
+const statsEn = estimateReadingStats(enPost?.body || post.body);
 ---
 
-<BlogPost {...post.data} headings={headings} stats={stats} prevPost={prevPost} nextPost={nextPost}>
-	<Content />
+<BlogPost
+	{...post.data}
+	enData={enPost?.data || null}
+	headingsZh={renderedZh.headings}
+	headingsEn={renderedEn?.headings || renderedZh.headings}
+	statsZh={statsZh}
+	statsEn={statsEn}
+	prevPost={prevPost}
+	nextPost={nextPost}
+>
+	<ContentZh slot="zh" />
+	<ContentEn slot="en" />
 </BlogPost>

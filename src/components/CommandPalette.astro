@@ -6,52 +6,77 @@ import { formatIsoDate } from '../utils/posts';
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+const enPosts = await getCollection('blogEn');
+const enMap = new Map(enPosts.map((p) => [p.id, p]));
 
 const searchIndex = [
-	...posts.map((p) => ({
-		type: '文章',
-		title: p.data.title,
-		desc: p.data.description,
-		meta: `${formatIsoDate(p.data.pubDate)}${p.data.category ? ' · ' + p.data.category : ''}`,
-		tags: (p.data.tags || []).join(' '),
-		href: `/blog/${p.id}/`,
-	})),
+	...posts.map((p) => {
+		const en = enMap.get(p.id);
+		return {
+			typeZh: '文章',
+			typeEn: 'Note',
+			titleZh: p.data.title,
+			titleEn: en?.data.title || p.data.title,
+			descZh: p.data.description,
+			descEn: en?.data.description || p.data.description,
+			metaZh: `${formatIsoDate(p.data.pubDate)}${p.data.category ? ' · ' + p.data.category : ''}`,
+			metaEn: `${formatIsoDate(p.data.pubDate)}${en?.data.category ? ' · ' + en.data.category : ''}`,
+			tags: `${(p.data.tags || []).join(' ')} ${(en?.data.tags || []).join(' ')}`,
+			href: `/blog/${p.id}/`,
+		};
+	}),
 	...KITS.map((k) => ({
-		type: k.code,
-		title: `${k.name} (${k.enName})`,
-		desc: k.summary,
-		meta: k.stack,
-		tags: `${k.category} ${k.repoPath}`,
+		typeZh: k.code,
+		typeEn: k.code,
+		titleZh: `${k.name} (${k.enName})`,
+		titleEn: `${k.enName} · ${k.name}`,
+		descZh: k.summary,
+		descEn: k.enSummary,
+		metaZh: k.stack,
+		metaEn: k.enStack,
+		tags: `${k.category} ${k.enCategory} ${k.repoPath}`,
 		href: '/tools',
 	})),
 	{
-		type: '页面',
-		title: '全部文章目录',
-		desc: '按主题筛选地球科学、制图规范与 AI 科研工作流文章',
-		meta: '/blog',
-		tags: 'blog articles 目录',
+		typeZh: '页面',
+		typeEn: 'Page',
+		titleZh: '全部文章目录',
+		titleEn: 'Writing Archive',
+		descZh: '按主题筛选地球科学、制图规范与 AI 科研工作流文章',
+		descEn: 'Filter notes on Earth science methods, cartography, and AI workflows',
+		metaZh: '/blog',
+		metaEn: '/blog',
+		tags: 'blog articles writing 目录',
 		href: '/blog',
 	},
 	{
-		type: '页面',
-		title: '开源工具与科研模板',
-		desc: '可直接放进研究项目的轻量脚本与核查清单',
-		meta: '/tools',
-		tags: 'tools scripts github',
+		typeZh: '页面',
+		typeEn: 'Page',
+		titleZh: '开源工具与科研模板',
+		titleEn: 'Open-Source Kits & Templates',
+		descZh: '可直接放进研究项目的轻量脚本与核查清单',
+		descEn: 'Zero-bloat Python/R verification scripts and cartography checklists',
+		metaZh: '/tools',
+		metaEn: '/tools',
+		tags: 'tools scripts github kits',
 		href: '/tools',
 	},
 	{
-		type: '页面',
-		title: '关于韩博 · About Han Bo',
-		desc: '南京大学地理与海洋科学学院，研究方向与站点定位',
-		meta: '/about',
+		typeZh: '页面',
+		typeEn: 'Page',
+		titleZh: '关于韩博 · About Han Bo',
+		titleEn: 'About Han Bo',
+		descZh: '南京大学地理与海洋科学学院，研究方向与站点定位',
+		descEn: 'School of Geography and Ocean Science, Nanjing University',
+		metaZh: '/about',
+		metaEn: '/about',
 		tags: 'about profile njuhanbo cambridge',
 		href: '/about',
 	},
 ];
 ---
 
-<div id="cmd-palette" class="cmd-backdrop" hidden role="dialog" aria-modal="true" aria-label="站内检索">
+<div id="cmd-palette" class="cmd-backdrop" hidden role="dialog" aria-modal="true" aria-label="站内检索 / Search">
 	<div class="cmd-panel">
 		<div class="cmd-input-row">
 			<svg class="cmd-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -61,7 +86,9 @@ const searchIndex = [
 			<input
 				id="cmd-input"
 				type="text"
-				placeholder="检索文章、开源工具、关键词（如：等高线、守恒、找茬器、frykit）..."
+				placeholder="检索文章、开源工具、关键词（如：守恒、找茬器、frykit）..."
+				data-placeholder-zh="检索文章、开源工具、关键词（如：守恒、找茬器、frykit）..."
+				data-placeholder-en="Search notes, open-source kits, keywords (e.g. conservation, stress, frykit)..."
 				autocomplete="off"
 				spellcheck="false"
 			/>
@@ -69,8 +96,8 @@ const searchIndex = [
 		</div>
 		<ul id="cmd-results" class="cmd-list" role="listbox"></ul>
 		<div class="cmd-footer">
-			<span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
-			<span><kbd>↵</kbd> 打开</span>
+			<span><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n-lang="zh">选择</span><span data-i18n-lang="en">Navigate</span></span>
+			<span><kbd>↵</kbd> <span data-i18n-lang="zh">打开</span><span data-i18n-lang="en">Open</span></span>
 			<span class="mono" id="cmd-count"></span>
 		</div>
 	</div>
@@ -208,11 +235,15 @@ const searchIndex = [
 </style>
 
 <script>
-	interface IndexEntry {
-		type: string;
-		title: string;
-		desc: string;
-		meta: string;
+	interface BilingualEntry {
+		typeZh: string;
+		typeEn: string;
+		titleZh: string;
+		titleEn: string;
+		descZh: string;
+		descEn: string;
+		metaZh: string;
+		metaEn: string;
 		tags: string;
 		href: string;
 	}
@@ -227,7 +258,7 @@ const searchIndex = [
 		if (backdrop.dataset.bound === '1') return;
 		backdrop.dataset.bound = '1';
 
-		let items: IndexEntry[] = [];
+		let items: BilingualEntry[] = [];
 		try {
 			items = JSON.parse(dataEl.textContent || '[]');
 		} catch {
@@ -237,29 +268,36 @@ const searchIndex = [
 		let filtered = items;
 		let activeIdx = 0;
 
+		const isEn = () => document.documentElement.getAttribute('data-lang') === 'en';
+
 		function render() {
 			if (!list) return;
+			const en = isEn();
 			if (filtered.length === 0) {
-				list.innerHTML = '<li class="cmd-empty">未找到匹配内容，换个关键词试试。</li>';
-				if (countEl) countEl.textContent = '0 条结果';
+				list.innerHTML = `<li class="cmd-empty">${en ? 'No matching items found.' : '未找到匹配内容，换个关键词试试。'}</li>`;
+				if (countEl) countEl.textContent = en ? '0 results' : '0 条结果';
 				return;
 			}
 			activeIdx = Math.max(0, Math.min(activeIdx, filtered.length - 1));
 			list.innerHTML = filtered
-				.map(
-					(it, idx) => `
+				.map((it, idx) => {
+					const title = en ? it.titleEn : it.titleZh;
+					const type = en ? it.typeEn : it.typeZh;
+					const meta = en ? it.metaEn : it.metaZh;
+					const desc = en ? it.descEn : it.descZh;
+					return `
 				<li>
 					<a class="cmd-item" href="${it.href}" data-active="${idx === activeIdx}">
 						<div class="cmd-item-top">
-							<span class="cmd-item-title">${it.title}</span>
-							<span class="cmd-item-badge">${it.type}</span>
+							<span class="cmd-item-title">${title}</span>
+							<span class="cmd-item-badge">${type}</span>
 						</div>
-						<div class="cmd-item-desc">${it.meta} · ${it.desc}</div>
+						<div class="cmd-item-desc">${meta} · ${desc}</div>
 					</a>
-				</li>`,
-				)
+				</li>`;
+				})
 				.join('');
-			if (countEl) countEl.textContent = `${filtered.length} 条索引`;
+			if (countEl) countEl.textContent = en ? `${filtered.length} items` : `${filtered.length} 条索引`;
 		}
 
 		function openPalette() {
@@ -290,13 +328,18 @@ const searchIndex = [
 			} else {
 				const tokens = q.split(/\s+/);
 				filtered = items.filter((it) => {
-					const hay = `${it.type} ${it.title} ${it.desc} ${it.meta} ${it.tags}`.toLowerCase();
+					const hay = `${it.typeZh} ${it.typeEn} ${it.titleZh} ${it.titleEn} ${it.descZh} ${it.descEn} ${it.metaZh} ${it.metaEn} ${it.tags}`.toLowerCase();
 					return tokens.every((tk) => hay.includes(tk));
 				});
 			}
 			activeIdx = 0;
 			render();
 		});
+
+		const onLangChange = () => {
+			if (!backdrop.hidden) render();
+		};
+		window.addEventListener('hanbo:lang-change', onLangChange);
 
 		const onKeyDown = (e: KeyboardEvent) => {
 			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -335,6 +378,7 @@ const searchIndex = [
 			'astro:before-swap',
 			() => {
 				window.removeEventListener('keydown', onKeyDown);
+				window.removeEventListener('hanbo:lang-change', onLangChange);
 			},
 			{ once: true },
 		);

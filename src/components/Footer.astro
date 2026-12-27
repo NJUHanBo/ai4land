@@ -1,5 +1,5 @@
 ---
-import { GITHUB_URL, SITE_TITLE } from '../consts';
+import { GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
 const today = new Date();
 ---
 
@@ -8,10 +8,15 @@ const today = new Date();
 		<div class="footer-colophon">
 			<div class="footer-brand">
 				<span class="footer-dot" aria-hidden="true"></span>
-				<strong>{SITE_TITLE}</strong>
+				<strong data-i18n-lang="zh">{SITE_TITLE}</strong>
+				<strong data-i18n-lang="en">{SITE_TITLE_EN}</strong>
 			</div>
-			<p class="footer-desc">
+			<p class="footer-desc" data-i18n-lang="zh">
 				南京大学地理与海洋科学学院 · 土地系统科学、空间因果推断与可复现 AI 科研工作流笔记。
+			</p>
+			<p class="footer-desc" data-i18n-lang="en">
+				School of Geography and Ocean Science, Nanjing University · Notes on land-system science,
+				spatial causal inference, and reproducible AI research workflows.
 			</p>
 			<div class="footer-meta mono">
 				&copy; {today.getFullYear()} Han Bo &middot; 32.118°N, 118.958°E &middot; Built with Astro
@@ -21,16 +26,34 @@ const today = new Date();
 		<div class="footer-links">
 			<div class="link-group">
 				<span class="group-label mono">INDEX</span>
-				<a href="/">首页</a>
-				<a href="/blog">全部文章</a>
-				<a href="/tools">开源工具</a>
-				<a href="/about">关于我</a>
+				<a href="/">
+					<span data-i18n-lang="zh">首页</span>
+					<span data-i18n-lang="en">Home</span>
+				</a>
+				<a href="/blog">
+					<span data-i18n-lang="zh">全部文章</span>
+					<span data-i18n-lang="en">Writing</span>
+				</a>
+				<a href="/tools">
+					<span data-i18n-lang="zh">开源工具</span>
+					<span data-i18n-lang="en">Open-Source Kits</span>
+				</a>
+				<a href="/about">
+					<span data-i18n-lang="zh">关于我</span>
+					<span data-i18n-lang="en">About</span>
+				</a>
 			</div>
 			<div class="link-group">
 				<span class="group-label mono">FEEDS</span>
 				<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo)</a>
-				<a href="/rss.xml">RSS 订阅</a>
-				<a href="/sitemap-index.xml">站点地图</a>
+				<a href="/rss.xml">
+					<span data-i18n-lang="zh">RSS 订阅</span>
+					<span data-i18n-lang="en">RSS Feed</span>
+				</a>
+				<a href="/sitemap-index.xml">
+					<span data-i18n-lang="zh">站点地图</span>
+					<span data-i18n-lang="en">Sitemap</span>
+				</a>
 			</div>
 		</div>
 	</div>

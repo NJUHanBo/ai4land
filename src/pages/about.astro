@@ -2,7 +2,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { GITHUB_URL, SITE_TITLE } from '../consts';
+import { GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
 ---
 
 <!doctype html>
@@ -10,6 +10,7 @@ import { GITHUB_URL, SITE_TITLE } from '../consts';
 	<head>
 		<BaseHead
 			title={`关于 · ${SITE_TITLE}`}
+			titleEn={`About · ${SITE_TITLE_EN}`}
 			description="关于韩博（Han Bo）的研究方向与本站定位。"
 		/>
 	</head>
@@ -20,70 +21,100 @@ import { GITHUB_URL, SITE_TITLE } from '../consts';
 				<aside class="dossier-rail">
 					<div class="dossier-card spec-card">
 						<span class="eyebrow">RESEARCHER DOSSIER</span>
-						<h1 class="dossier-name">韩博</h1>
-						<div class="dossier-en mono">Han Bo</div>
+						<h1 class="dossier-name" data-i18n-lang="zh">韩博</h1>
+						<h1 class="dossier-name" data-i18n-lang="en">Han Bo</h1>
+						<div class="dossier-en mono" data-i18n-lang="zh">Han Bo</div>
+						<div class="dossier-en mono" data-i18n-lang="en">韩博</div>
 
 						<dl class="dossier-meta">
 							<dt class="mono">AFFILIATION</dt>
-							<dd>南京大学地理与海洋科学学院<br />国土资源与旅游学系</dd>
+							<dd data-i18n-lang="zh">南京大学地理与海洋科学学院<br />国土资源与旅游学系</dd>
+							<dd data-i18n-lang="en">
+								Dept. of Land Resources &amp; Tourism Sciences<br />
+								School of Geography and Ocean Science, Nanjing University
+							</dd>
 
 							<dt class="mono">VISITING</dt>
-							<dd>英国剑桥大学（曾访学交流）</dd>
+							<dd data-i18n-lang="zh">英国剑桥大学（曾访学交流）</dd>
+							<dd data-i18n-lang="en">University of Cambridge (Former Visiting Researcher)</dd>
 
 							<dt class="mono">LOCATION</dt>
 							<dd class="mono">Nanjing · 32.118°N, 118.958°E</dd>
 						</dl>
 
-						<div class="dossier-tags">
+						<div class="dossier-tags" data-i18n-lang="zh">
 							<span class="tag-chip tag-chip--pine">土地系统科学</span>
 							<span class="tag-chip">空间因果推断</span>
 							<span class="tag-chip">农业景观</span>
 							<span class="tag-chip">生物多样性保护</span>
 							<span class="tag-chip">AI 科研工作流</span>
 						</div>
+						<div class="dossier-tags" data-i18n-lang="en">
+							<span class="tag-chip tag-chip--pine">Land-System Science</span>
+							<span class="tag-chip">Spatial Causality</span>
+							<span class="tag-chip">Agricultural Landscapes</span>
+							<span class="tag-chip">Biodiversity Conservation</span>
+							<span class="tag-chip">AI Workflows</span>
+						</div>
 
 						<div class="dossier-links mono">
 							<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo) ↗</a>
-							<a href="/tools">开源工具清单 &rarr;</a>
-							<a href="/rss.xml">RSS 订阅源 &rarr;</a>
+							<a href="/tools">
+								<span data-i18n-lang="zh">开源工具清单 &rarr;</span>
+								<span data-i18n-lang="en">Open-Source Kits &rarr;</span>
+							</a>
+							<a href="/rss.xml">
+								<span data-i18n-lang="zh">RSS 订阅源 &rarr;</span>
+								<span data-i18n-lang="en">RSS Feed &rarr;</span>
+							</a>
 						</div>
 					</div>
 				</aside>
 
 				<article class="prose about-body">
-					<span class="eyebrow">BIOGRAPHY // ZH</span>
-					<h2>关于我与这个站点</h2>
+					<div data-i18n-lang="zh">
+						<span class="eyebrow">BIOGRAPHY // ZH</span>
+						<h2>关于我与这个站点</h2>
 
-					<p>
-						我是韩博，目前在南京大学地理与海洋科学学院国土资源与旅游学系从事科研工作，曾赴英国剑桥大学访学交流。我的研究集中在土地系统科学、空间因果推断、农业景观演化、极端气候适应以及生物多样性保护。
-					</p>
+						<p>
+							我是韩博，目前在南京大学地理与海洋科学学院国土资源与旅游学系从事科研工作，曾赴英国剑桥大学访学交流。我的研究集中在土地系统科学、空间因果推断、农业景观演化、极端气候适应以及生物多样性保护。
+						</p>
 
-					<p>
-						最近两年，我和合作团队在真实科研项目里深度使用 AI 编程与研究智能体，逐步摸索出了一套适合地球科学实证研究的协作方法：如何用程序化的守恒检查和独立重算防止 AI 静默算错，如何用只读测试锁和失败路径记录避免反复踩坑，以及怎样在地理制图和空间方法论里既享受自动化的速度，又守住科学严谨的底线。
-					</p>
+						<p>
+							最近两年，我和合作团队在真实科研项目里深度使用 AI 编程与研究智能体，逐步摸索出了一套适合地球科学实证研究的协作方法：如何用程序化的守恒检查和独立重算防止 AI 静默算错，如何用只读测试锁和失败路径记录避免反复踩坑，以及怎样在地理制图和空间方法论里既享受自动化的速度，又守住科学严谨的底线。
+						</p>
 
-					<p>
-						建这个独立站点，是希望把日常研究里已经跑通、确实省时间且可公开复用的方法和小工具持续分享出来。站点里不会放空洞的概念科普，每一篇文章尽量对应一个具体问题和一套可直接复制运行的做法。
-					</p>
+						<p>
+							建这个独立站点，是希望把日常研究里已经跑通、确实省时间且可公开复用的方法和小工具持续分享出来。站点里不会放空洞的概念科普，每一篇文章尽量对应一个具体问题和一套可直接复制运行的做法。
+						</p>
+					</div>
 
-					<hr />
+					<div data-i18n-lang="en">
+						<span class="eyebrow">BIOGRAPHY // EN</span>
+						<h2>About Me &amp; This Site</h2>
 
-					<span class="eyebrow">BIOGRAPHY // EN</span>
-					<h2>About (English)</h2>
+						<p class="en-copy">
+							I am Han Bo, a researcher at the Department of Land Resources and Tourism Sciences,
+							School of Geography and Ocean Science, Nanjing University, and a former visiting
+							researcher at the University of Cambridge. My research focuses on land-system science,
+							spatial causal inference, agricultural landscapes, climate resilience, and
+							biodiversity conservation.
+						</p>
 
-					<p class="en-copy">
-						I am Han Bo, a researcher at the Department of Land Resources and Tourism Sciences,
-						School of Geography and Ocean Science, Nanjing University (former visiting researcher at
-						the University of Cambridge). My research focuses on land-system science, spatial causal
-						inference, agricultural landscapes, climate resilience, and biodiversity conservation.
-					</p>
+						<p class="en-copy">
+							Over the past two years, my collaborators and I have worked closely with AI coding and
+							research agents across active empirical projects, distilling practical safeguards for
+							Earth science: deterministic sample-conservation checks, blind recomputation audits,
+							read-only benchmark locks, dead-end logs, and publication-grade cartographic rules.
+						</p>
 
-					<p class="en-copy">
-						This site shares practical, reproducible workflows and lightweight open-source tools for
-						using AI agents responsibly in Earth and environmental sciences—covering geospatial data
-						integrity gates, publication-grade cartography checklists, blind recomputation audits,
-						and adversarial stress-testing for spatial methods.
-					</p>
+						<p class="en-copy">
+							This independent site collects workflows and small open-source tools that genuinely
+							save time and hold up under peer review. Every note aims to address one concrete
+							research problem with a reproducible method or script you can copy directly into your
+							own workspace.
+						</p>
+					</div>
 				</article>
 			</div>
 		</main>
@@ -156,8 +187,8 @@ import { GITHUB_URL, SITE_TITLE } from '../consts';
 	}
 	.en-copy {
 		font-family: var(--font-serif);
-		font-size: 1.08rem;
-		line-height: 1.78;
+		font-size: 1.06rem;
+		line-height: 1.8;
 	}
 
 	@media (max-width: 900px) {

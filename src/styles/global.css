@@ -502,6 +502,14 @@ html[data-theme='dark'] .astro-code span {
 	white-space: nowrap;
 }
 
+/* 全站双语零闪烁切换 */
+html[data-lang='en'] [data-i18n-lang='zh'] {
+	display: none !important;
+}
+html:not([data-lang='en']) [data-i18n-lang='en'] {
+	display: none !important;
+}
+
 @media (max-width: 760px) {
 	body {
 		font-size: 15.8px;

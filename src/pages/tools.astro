@@ -2,7 +2,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { GITHUB_URL, SITE_TITLE } from '../consts';
+import { GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
 import { KITS } from '../data/kits';
 ---
 
@@ -11,6 +11,7 @@ import { KITS } from '../data/kits';
 	<head>
 		<BaseHead
 			title={`开源工具 · ${SITE_TITLE}`}
+			titleEn={`Open-Source Kits · ${SITE_TITLE_EN}`}
 			description="面向地球科学、遥感与土地系统研究者的可复现开源小工具与 AI 协作模板。"
 		/>
 	</head>
@@ -19,10 +20,17 @@ import { KITS } from '../data/kits';
 		<main class="container tools-shell">
 			<header class="page-head">
 				<span class="eyebrow">SPECIFICATION SHEET // OPEN-SOURCE KITS</span>
-				<h1>开源工具与科研模板</h1>
-				<p class="page-lead">
+				<h1 data-i18n-lang="zh">开源工具与科研模板</h1>
+				<h1 data-i18n-lang="en">Open-Source Kits &amp; Research Templates</h1>
+				<p class="page-lead" data-i18n-lang="zh">
 					这里整理的是我在实际科研工作里长期使用的轻量脚本、核查清单与研究仓库，尽量少依赖、好拆解，方便同行直接放进自己的项目目录里。全部公开代码持续托管在
 					<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo)</a>。
+				</p>
+				<p class="page-lead" data-i18n-lang="en">
+					Lightweight, minimal-dependency scripts, checklists, and research repositories used in our
+					daily Earth science work—designed to drop cleanly into any empirical project. All public
+					code lives on
+					<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo)</a>.
 				</p>
 			</header>
 
@@ -32,18 +40,28 @@ import { KITS } from '../data/kits';
 						<article class="spec-card tool-sheet reveal">
 							<div class="sheet-rail">
 								<div class="sheet-code mono">{kit.code}</div>
-								<span class="tag-chip tag-chip--pine">{kit.category}</span>
-								<span class="tag-chip">{kit.stack}</span>
+								<span class="tag-chip tag-chip--pine" data-i18n-lang="zh">{kit.category}</span>
+								<span class="tag-chip tag-chip--pine" data-i18n-lang="en">{kit.enCategory}</span>
+								<span class="tag-chip" data-i18n-lang="zh">{kit.stack}</span>
+								<span class="tag-chip" data-i18n-lang="en">{kit.enStack}</span>
 								<div class="sheet-repo mono">{kit.repoPath}</div>
 							</div>
 
 							<div class="sheet-main">
-								<h2>{kit.name}</h2>
-								<div class="sheet-en mono">{kit.enName}</div>
-								<p class="sheet-summary">{kit.summary}</p>
+								<h2 data-i18n-lang="zh">{kit.name}</h2>
+								<h2 data-i18n-lang="en">{kit.enName}</h2>
+								<div class="sheet-en mono" data-i18n-lang="zh">{kit.enName}</div>
+								<div class="sheet-en mono" data-i18n-lang="en">{kit.name}</div>
+								<p class="sheet-summary" data-i18n-lang="zh">{kit.summary}</p>
+								<p class="sheet-summary" data-i18n-lang="en">{kit.enSummary}</p>
 
-								<ul class="sheet-highlights">
+								<ul class="sheet-highlights" data-i18n-lang="zh">
 									{kit.highlights.map((h) => (
+										<li>{h}</li>
+									))}
+								</ul>
+								<ul class="sheet-highlights" data-i18n-lang="en">
+									{kit.enHighlights.map((h) => (
 										<li>{h}</li>
 									))}
 								</ul>
@@ -55,14 +73,16 @@ import { KITS } from '../data/kits';
 										class="copy-btn mono"
 										data-copy-text={kit.snippet}
 									>
-										复制
+										<span data-i18n-lang="zh">复制</span>
+										<span data-i18n-lang="en">Copy</span>
 									</button>
 								</div>
 
 								<div class="sheet-actions mono">
 									{kit.articleHref && (
 										<a class="action-primary" href={kit.articleHref}>
-											阅读配套文章：{kit.articleTitle} &rarr;
+											<span data-i18n-lang="zh">阅读配套文章：{kit.articleTitle} &rarr;</span>
+											<span data-i18n-lang="en">Companion note: {kit.enArticleTitle} &rarr;</span>
 										</a>
 									)}
 									<a
@@ -71,7 +91,8 @@ import { KITS } from '../data/kits';
 										target="_blank"
 										rel="noopener noreferrer"
 									>
-										GitHub 仓库 ↗
+										<span data-i18n-lang="zh">GitHub 仓库 ↗</span>
+										<span data-i18n-lang="en">Source on GitHub ↗</span>
 									</a>
 								</div>
 							</div>

@@ -6,17 +6,21 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import { SITE_TITLE } from '../consts';
+import { SITE_TITLE, SITE_TITLE_EN } from '../consts';
 import type { ReadingStats } from '../utils/posts';
 
 interface NeighborPost {
 	id: string;
 	title: string;
+	titleEn: string;
 }
 
 type Props = CollectionEntry<'blog'>['data'] & {
-	headings?: MarkdownHeading[];
-	stats?: ReadingStats;
+	enData?: CollectionEntry<'blogEn'>['data'] | null;
+	headingsZh?: MarkdownHeading[];
+	headingsEn?: MarkdownHeading[];
+	statsZh?: ReadingStats;
+	statsEn?: ReadingStats;
 	prevPost?: NeighborPost | null;
 	nextPost?: NeighborPost | null;
 };
@@ -30,22 +34,34 @@ const {
 	category,
 	tags = [],
 	kitPath,
-	headings = [],
-	stats = { minutes: 4, chars: 1500 },
+	enData = null,
+	headingsZh = [],
+	headingsEn = [],
+	statsZh = { minutes: 4, chars: 1500 },
+	statsEn = { minutes: 4, chars: 900 },
 	prevPost = null,
 	nextPost = null,
 } = Astro.props;
 
-const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const titleEn = enData?.title || title;
+const descEn = enData?.description || description;
+const catEn = enData?.category || category;
+const tagsEn = enData?.tags || tags;
+const tocZh = headingsZh.filter((h) => h.depth >= 2 && h.depth <= 3);
+const tocEn = (headingsEn.length > 0 ? headingsEn : headingsZh).filter((h) => h.depth >= 2 && h.depth <= 3);
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={`${title} · ${SITE_TITLE}`} description={description} />
+		<BaseHead
+			title={`${title} · ${SITE_TITLE}`}
+			titleEn={`${titleEn} · ${SITE_TITLE_EN}`}
+			description={description}
+		/>
 	</head>
 	<body>
-		<!-- 顶部 2px 阅读进度线 -->
+		<!-- 顶部阅读进度线 -->
 		<div class="reading-progress-track" aria-hidden="true">
 			<div id="reading-progress" class="reading-progress-bar"></div>
 		</div>
@@ -55,36 +71,63 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 		<main class="container article-shell">
 			<header class="article-header">
 				<div class="breadcrumb mono">
-					<a href="/">首页</a>
+					<a href="/">
+						<span data-i18n-lang="zh">首页</span>
+						<span data-i18n-lang="en">Home</span>
+					</a>
 					<span>/</span>
-					<a href="/blog">文章</a>
+					<a href="/blog">
+						<span data-i18n-lang="zh">文章</span>
+						<span data-i18n-lang="en">Writing</span>
+					</a>
 					{category && (
 						<>
 							<span>/</span>
-							<span class="crumb-cat">{category}</span>
+							<span class="crumb-cat" data-i18n-lang="zh">{category}</span>
+							<span class="crumb-cat" data-i18n-lang="en">{catEn}</span>
 						</>
 					)}
 				</div>
 
-				<div class="meta-strip mono">
+				<div class="meta-strip mono" data-i18n-lang="zh">
 					<span>发布于 <FormattedDate date={pubDate} /></span>
 					{updatedDate && (
 						<span>
 							更新于 <FormattedDate date={updatedDate} />
 						</span>
 					)}
-					<span>约 {stats.chars.toLocaleString()} 字</span>
-					<span>阅读耗时 {stats.minutes} 分钟</span>
+					<span>约 {statsZh.chars.toLocaleString()} 字</span>
+					<span>阅读耗时 {statsZh.minutes} 分钟</span>
 				</div>
 
-				<h1 class="article-title">{title}</h1>
-				{description && <p class="article-deck">{description}</p>}
+				<div class="meta-strip mono" data-i18n-lang="en">
+					<span>Published <FormattedDate date={pubDate} /></span>
+					{updatedDate && (
+						<span>
+							Updated <FormattedDate date={updatedDate} />
+						</span>
+					)}
+					<span>~{statsEn.chars.toLocaleString()} words</span>
+					<span>{statsEn.minutes} min read</span>
+				</div>
+
+				<h1 class="article-title" data-i18n-lang="zh">{title}</h1>
+				<h1 class="article-title" data-i18n-lang="en">{titleEn}</h1>
+
+				{description && <p class="article-deck" data-i18n-lang="zh">{description}</p>}
+				{descEn && <p class="article-deck" data-i18n-lang="en">{descEn}</p>}
 
 				<div class="article-taxonomy">
-					{tags.map((tag) => <span class="tag-chip">{tag}</span>)}
+					<div class="tax-group" data-i18n-lang="zh">
+						{tags.map((tag) => <span class="tag-chip">{tag}</span>)}
+					</div>
+					<div class="tax-group" data-i18n-lang="en">
+						{tagsEn.map((tag) => <span class="tag-chip">{tag}</span>)}
+					</div>
 					{kitPath && (
 						<a class="kit-pill mono" href="/tools">
-							配套开源目录：{kitPath} &rarr;
+							<span data-i18n-lang="zh">配套开源目录：{kitPath} &rarr;</span>
+							<span data-i18n-lang="en">Companion Kit: {kitPath} &rarr;</span>
 						</a>
 					)}
 				</div>
@@ -98,11 +141,11 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
 			<div class="reading-grid">
 				<div class="reading-main">
-					{tocHeadings.length > 0 && (
-						<details class="mobile-toc">
-							<summary class="mono">文章目录 ({tocHeadings.length})</summary>
+					{tocZh.length > 0 && (
+						<details class="mobile-toc" data-i18n-lang="zh">
+							<summary class="mono">文章目录 ({tocZh.length})</summary>
 							<ol>
-								{tocHeadings.map((h) => (
+								{tocZh.map((h) => (
 									<li class:list={[h.depth === 3 && 'toc-sub']}>
 										<a href={`#${h.slug}`}>{h.text}</a>
 									</li>
@@ -111,38 +154,73 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 						</details>
 					)}
 
-					<article id="article-prose" class="prose">
-						<slot />
+					{tocEn.length > 0 && (
+						<details class="mobile-toc" data-i18n-lang="en">
+							<summary class="mono">Contents ({tocEn.length})</summary>
+							<ol>
+								{tocEn.map((h) => (
+									<li class:list={[h.depth === 3 && 'toc-sub']}>
+										<a href={`#${h.slug}`}>{h.text}</a>
+									</li>
+								))}
+							</ol>
+						</details>
+					)}
+
+					<article id="article-prose-zh" class="prose" data-i18n-lang="zh">
+						<slot name="zh" />
+					</article>
+
+					<article id="article-prose-en" class="prose" data-i18n-lang="en">
+						{!enData && (
+							<div class="fallback-banner mono">
+								This note is currently only available in Chinese; an English edition will be added soon.
+							</div>
+						)}
+						<slot name="en" />
 					</article>
 
 					{(prevPost || nextPost) && (
-						<nav class="post-neighbors" aria-label="相邻文章">
+						<nav class="post-neighbors" aria-label="相邻文章 / Neighboring notes">
 							{prevPost ? (
 								<a class="neighbor-card spec-card" href={`/blog/${prevPost.id}/`}>
-									<span class="neighbor-label mono">&larr; 上一篇</span>
-									<span class="neighbor-title">{prevPost.title}</span>
+									<span class="neighbor-label mono" data-i18n-lang="zh">&larr; 上一篇</span>
+									<span class="neighbor-label mono" data-i18n-lang="en">&larr; Previous</span>
+									<span class="neighbor-title" data-i18n-lang="zh">{prevPost.title}</span>
+									<span class="neighbor-title" data-i18n-lang="en">{prevPost.titleEn}</span>
 								</a>
 							) : (
 								<div />
 							)}
 							{nextPost && (
 								<a class="neighbor-card spec-card neighbor-next" href={`/blog/${nextPost.id}/`}>
-									<span class="neighbor-label mono">下一篇 &rarr;</span>
-									<span class="neighbor-title">{nextPost.title}</span>
+									<span class="neighbor-label mono" data-i18n-lang="zh">下一篇 &rarr;</span>
+									<span class="neighbor-label mono" data-i18n-lang="en">Next &rarr;</span>
+									<span class="neighbor-title" data-i18n-lang="zh">{nextPost.title}</span>
+									<span class="neighbor-title" data-i18n-lang="en">{nextPost.titleEn}</span>
 								</a>
 							)}
 						</nav>
 					)}
 				</div>
 
-				{tocHeadings.length > 0 && (
-					<aside class="toc-aside" aria-label="章节目录">
+				{(tocZh.length > 0 || tocEn.length > 0) && (
+					<aside class="toc-aside" aria-label="章节目录 / Table of Contents">
 						<div class="toc-sticky">
 							<div class="toc-head mono">ON THIS PAGE</div>
-							<ol class="toc-list" id="desktop-toc">
-								{tocHeadings.map((h) => (
+							<ol class="toc-list" data-i18n-lang="zh">
+								{tocZh.map((h) => (
 									<li class:list={[h.depth === 3 && 'toc-sub']}>
-										<a href={`#${h.slug}`} data-toc-link={h.slug}>
+										<a href={`#${h.slug}`} data-toc-link={h.slug} data-toc-lang="zh">
+											{h.text}
+										</a>
+									</li>
+								))}
+							</ol>
+							<ol class="toc-list" data-i18n-lang="en">
+								{tocEn.map((h) => (
+									<li class:list={[h.depth === 3 && 'toc-sub']}>
+										<a href={`#${h.slug}`} data-toc-link={h.slug} data-toc-lang="en">
 											{h.text}
 										</a>
 									</li>
@@ -150,7 +228,8 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 							</ol>
 							<div class="toc-foot">
 								<a href="#top" class="back-top mono" id="back-to-top-btn">
-									&uarr; 返回顶部
+									<span data-i18n-lang="zh">&uarr; 返回顶部</span>
+									<span data-i18n-lang="en">&uarr; Back to top</span>
 								</a>
 							</div>
 						</div>
@@ -234,6 +313,11 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 		align-items: center;
 		gap: 8px;
 	}
+	.tax-group {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
 	.kit-pill {
 		margin-left: auto;
 		font-size: 0.74rem;
@@ -247,6 +331,15 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 	.kit-pill:hover {
 		color: var(--accent-terra);
 		border-color: var(--accent-terra);
+	}
+	.fallback-banner {
+		padding: 0.75rem 1rem;
+		margin-bottom: 1.5rem;
+		font-size: 0.8rem;
+		border: 1px solid var(--rule-strong);
+		border-left: 3px solid var(--accent-terra);
+		background: var(--bg-subtle);
+		color: var(--ink-muted);
 	}
 
 	.hero-image {
@@ -269,7 +362,6 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 		min-width: 0;
 	}
 
-	/* 桌面侧栏目录 */
 	.toc-aside {
 		display: block;
 	}
@@ -335,7 +427,6 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 		color: var(--accent-pine);
 	}
 
-	/* 移动端折叠目录 */
 	.mobile-toc {
 		display: none;
 		margin-bottom: 1.8rem;
@@ -363,7 +454,6 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 		text-decoration: none;
 	}
 
-	/* 上下篇导航 */
 	.post-neighbors {
 		margin-top: 3.8rem;
 		padding-top: 2rem;
@@ -422,8 +512,8 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 
 <script>
 	function initReadingRoom() {
-		const prose = document.getElementById('article-prose');
-		if (!prose) return;
+		const proseBlocks = document.querySelectorAll<HTMLElement>('.reading-main .prose');
+		if (!proseBlocks.length) return;
 
 		// 1. 阅读进度线
 		const bar = document.getElementById('reading-progress');
@@ -437,53 +527,66 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 		window.addEventListener('scroll', updateProgress, { passive: true });
 		updateProgress();
 
-		// 2. 为代码块包上语言标头和一键复制按钮
-		prose.querySelectorAll('pre').forEach((pre) => {
-			if (pre.parentElement?.classList.contains('code-frame')) return;
-			const lang = pre.getAttribute('data-language') || 'text';
-			const frame = document.createElement('div');
-			frame.className = 'code-frame';
+		// 2. 为中英两套代码块包上语言标头和双语复制按钮
+		proseBlocks.forEach((prose) => {
+			prose.querySelectorAll('pre').forEach((pre) => {
+				if (pre.parentElement?.classList.contains('code-frame')) return;
+				const lang = pre.getAttribute('data-language') || 'text';
+				const frame = document.createElement('div');
+				frame.className = 'code-frame';
 
-			const head = document.createElement('div');
-			head.className = 'code-frame__head';
+				const head = document.createElement('div');
+				head.className = 'code-frame__head';
 
-			const langSpan = document.createElement('span');
-			langSpan.className = 'code-frame__lang';
-			langSpan.textContent = lang;
+				const langSpan = document.createElement('span');
+				langSpan.className = 'code-frame__lang';
+				langSpan.textContent = lang;
 
-			const copyBtn = document.createElement('button');
-			copyBtn.type = 'button';
-			copyBtn.className = 'code-frame__copy';
-			copyBtn.textContent = '复制代码';
-			copyBtn.addEventListener('click', async () => {
-				try {
-					await navigator.clipboard.writeText(pre.textContent || '');
-					copyBtn.setAttribute('data-copied', 'true');
-					copyBtn.textContent = '已复制';
-					setTimeout(() => {
-						copyBtn.removeAttribute('data-copied');
-						copyBtn.textContent = '复制代码';
-					}, 1600);
-				} catch {
-					// ignore
-				}
+				const copyBtn = document.createElement('button');
+				copyBtn.type = 'button';
+				copyBtn.className = 'code-frame__copy';
+				copyBtn.innerHTML =
+					'<span data-i18n-lang="zh">复制代码</span><span data-i18n-lang="en">Copy</span>';
+				copyBtn.addEventListener('click', async () => {
+					try {
+						await navigator.clipboard.writeText(pre.textContent || '');
+						const isEn = document.documentElement.getAttribute('data-lang') === 'en';
+						copyBtn.setAttribute('data-copied', 'true');
+						copyBtn.textContent = isEn ? 'Copied' : '已复制';
+						setTimeout(() => {
+							copyBtn.removeAttribute('data-copied');
+							copyBtn.innerHTML =
+								'<span data-i18n-lang="zh">复制代码</span><span data-i18n-lang="en">Copy</span>';
+						}, 1600);
+					} catch {
+						// ignore
+					}
+				});
+
+				head.appendChild(langSpan);
+				head.appendChild(copyBtn);
+				pre.parentNode?.insertBefore(frame, pre);
+				frame.appendChild(head);
+				frame.appendChild(pre);
 			});
-
-			head.appendChild(langSpan);
-			head.appendChild(copyBtn);
-			pre.parentNode?.insertBefore(frame, pre);
-			frame.appendChild(head);
-			frame.appendChild(pre);
 		});
 
-		// 3. 右侧目录滚动高亮 (Scroll Spy)
-		const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
-		const headingEls = tocLinks
-			.map((a) => document.getElementById(a.dataset.tocLink || ''))
-			.filter((el): el is HTMLElement => Boolean(el));
-
+		// 3. 随当前语言动态绑定右侧目录 Scroll Spy
 		let observer: IntersectionObserver | null = null;
-		if (headingEls.length > 0) {
+		function bindTocSpy() {
+			observer?.disconnect();
+			const activeLang = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
+			const activeArticle = document.getElementById(`article-prose-${activeLang}`);
+			const tocLinks = Array.from(
+				document.querySelectorAll<HTMLAnchorElement>(`[data-toc-lang="${activeLang}"]`),
+			);
+			if (!activeArticle || !tocLinks.length) return;
+
+			const headingEls = tocLinks
+				.map((a) => activeArticle.querySelector<HTMLElement>(`#${CSS.escape(a.dataset.tocLink || '')}`))
+				.filter((el): el is HTMLElement => Boolean(el));
+
+			if (!headingEls.length) return;
 			const setActive = (id: string) => {
 				tocLinks.forEach((a) => a.classList.toggle('is-active', a.dataset.tocLink === id));
 			};
@@ -494,16 +597,20 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 					const visible = entries
 						.filter((e) => e.isIntersecting)
 						.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-					if (visible[0]) {
-						setActive(visible[0].target.id);
-					}
+					if (visible[0]) setActive(visible[0].target.id);
 				},
 				{ rootMargin: '-88px 0px -65% 0px', threshold: 0 },
 			);
 			headingEls.forEach((h) => observer!.observe(h));
 		}
 
-		// 返回顶部平滑滚动
+		bindTocSpy();
+		const onLangChange = () => {
+			bindTocSpy();
+			updateProgress();
+		};
+		window.addEventListener('hanbo:lang-change', onLangChange);
+
 		const backBtn = document.getElementById('back-to-top-btn');
 		const onBackTop = (e: Event) => {
 			e.preventDefault();
@@ -515,6 +622,7 @@ const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 			'astro:before-swap',
 			() => {
 				window.removeEventListener('scroll', updateProgress);
+				window.removeEventListener('hanbo:lang-change', onLangChange);
 				backBtn?.removeEventListener('click', onBackTop);
 				observer?.disconnect();
 			},
