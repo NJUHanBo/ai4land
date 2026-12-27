@@ -8,3 +8,5 @@ export const SITE_DESCRIPTION_EN =
 	'AI for Land — Beyond the edges of fields, the boundaries of scale, and the horizons of knowledge. Research notes and open-source kits for land-system science and AI workflows.';
 export const GITHUB_URL = 'https://github.com/NJUHanBo';
 export const REPO_URL = 'https://github.com/NJUHanBo/ai4land';
+export const EMAIL_NJU = 'hanbonju@nju.edu.cn';
+export const EMAIL_CAM = 'bh613@cam.ac.uk';

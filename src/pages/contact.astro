@@ -1,0 +1,788 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead
+			title={`留言与联系 · ${SITE_TITLE}`}
+			titleEn={`Contact & Guestbook · ${SITE_TITLE_EN}`}
+			description="联系韩博（南京大学与剑桥大学邮箱），或在线留言反馈你想了解的主题、工具需求与建议。"
+		/>
+	</head>
+	<body>
+		<Header />
+		<main class="container contact-shell">
+			<header class="page-head">
+				<span class="eyebrow">CONTACT &amp; GUESTBOOK // AI FOR LAND</span>
+				<h1 data-i18n-lang="zh">留言与联系</h1>
+				<h1 data-i18n-lang="en">Contact &amp; Guestbook</h1>
+				<p class="page-lead" data-i18n-lang="zh">
+					如果你有想了解的话题、对文章或工具的评价建议、希望补充的科研小工具，或者学术交流与合作想法，欢迎直接发邮件，也可以在右侧免登录留一句话。
+				</p>
+				<p class="page-lead" data-i18n-lang="en">
+					Have a topic you would like to read about, feedback on an article, a request for a small
+					research tool, or an academic inquiry? Send an email directly or leave a note below—no
+					login required.
+				</p>
+			</header>
+
+			<section class="contact-grid">
+				<!-- 左栏：邮箱与直接联系 -->
+				<aside class="contact-rail">
+					<div class="spec-card email-card">
+						<span class="eyebrow">DIRECT EMAIL</span>
+						<h2 data-i18n-lang="zh">直接写信给我</h2>
+						<h2 data-i18n-lang="en">Direct Email</h2>
+						<p class="card-note" data-i18n-lang="zh">
+							科研合作、论文交流、讲座与课堂邀请，建议优先发南京大学常用邮箱；海外同行也可使用剑桥邮箱。
+						</p>
+						<p class="card-note" data-i18n-lang="en">
+							For research collaborations, paper inquiries, or talks, the Nanjing University
+							address is checked most frequently.
+						</p>
+
+						<div class="email-list">
+							<div class="email-item">
+								<div class="email-meta">
+									<span class="tag-chip tag-chip--pine" data-i18n-lang="zh">南京大学 · 常用</span>
+									<span class="tag-chip tag-chip--pine" data-i18n-lang="en">Nanjing Univ. · Primary</span>
+								</div>
+								<div class="email-row">
+									<a class="email-addr mono" href={`mailto:${EMAIL_NJU}`}>{EMAIL_NJU}</a>
+									<button
+										type="button"
+										class="copy-btn mono"
+										data-copy-text={EMAIL_NJU}
+									>
+										<span data-i18n-lang="zh">复制</span>
+										<span data-i18n-lang="en">Copy</span>
+									</button>
+								</div>
+							</div>
+
+							<div class="email-item">
+								<div class="email-meta">
+									<span class="tag-chip" data-i18n-lang="zh">剑桥大学 · 曾访学</span>
+									<span class="tag-chip" data-i18n-lang="en">Cambridge · Visiting</span>
+								</div>
+								<div class="email-row">
+									<a class="email-addr mono" href={`mailto:${EMAIL_CAM}`}>{EMAIL_CAM}</a>
+									<button
+										type="button"
+										class="copy-btn mono"
+										data-copy-text={EMAIL_CAM}
+									>
+										<span data-i18n-lang="zh">复制</span>
+										<span data-i18n-lang="en">Copy</span>
+									</button>
+								</div>
+							</div>
+						</div>
+
+						<div class="other-links mono">
+							<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo) ↗</a>
+							<a href="/tools">
+								<span data-i18n-lang="zh">开源工具与模板 &rarr;</span>
+								<span data-i18n-lang="en">Open-Source Kits &rarr;</span>
+							</a>
+						</div>
+					</div>
+				</aside>
+
+				<!-- 右栏：在线留言表单 -->
+				<div class="spec-card form-card">
+					<span class="eyebrow">LEAVE A NOTE // NO LOGIN</span>
+					<h2 data-i18n-lang="zh">在线留言</h2>
+					<h2 data-i18n-lang="en">Leave a Message</h2>
+
+					<form id="guestbook-form" class="gb-form" novalidate>
+						<!-- 蜜罐防机器人字段，真人不可见 -->
+						<div class="hp-field" aria-hidden="true">
+							<label for="gb-website">Website</label>
+							<input id="gb-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+						</div>
+
+						<div class="field-group">
+							<span class="field-label" data-i18n-lang="zh">留言类型</span>
+							<span class="field-label" data-i18n-lang="en">Category</span>
+							<div class="topic-pills" role="radiogroup">
+								<label class="topic-pill">
+									<input type="radio" name="topic" value="topic" checked />
+									<span data-i18n-lang="zh">想了解什么</span>
+									<span data-i18n-lang="en">Topic Request</span>
+								</label>
+								<label class="topic-pill">
+									<input type="radio" name="topic" value="feedback" />
+									<span data-i18n-lang="zh">评价与反馈</span>
+									<span data-i18n-lang="en">Feedback</span>
+								</label>
+								<label class="topic-pill">
+									<input type="radio" name="topic" value="tool" />
+									<span data-i18n-lang="zh">工具需求</span>
+									<span data-i18n-lang="en">Tool Idea</span>
+								</label>
+								<label class="topic-pill">
+									<input type="radio" name="topic" value="collab" />
+									<span data-i18n-lang="zh">交流合作</span>
+									<span data-i18n-lang="en">Collaboration</span>
+								</label>
+							</div>
+						</div>
+
+						<div class="field-row">
+							<label class="field-group">
+								<span class="field-label" data-i18n-lang="zh">怎么称呼你（选填）</span>
+								<span class="field-label" data-i18n-lang="en">Name (optional)</span>
+								<input
+									id="gb-name"
+									name="name"
+									type="text"
+									maxlength="40"
+									placeholder="例如：地理系研一 / 张同学"
+								/>
+							</label>
+
+							<label class="field-group">
+								<span class="field-label" data-i18n-lang="zh">你的邮箱（选填，仅作者可见）</span>
+								<span class="field-label" data-i18n-lang="en">Email (optional, private)</span>
+								<input
+									id="gb-email"
+									name="email"
+									type="email"
+									maxlength="120"
+									placeholder="需要回复时可填写，绝不公开"
+								/>
+							</label>
+						</div>
+
+						<label class="field-group">
+							<span class="field-label" data-i18n-lang="zh">想说的话</span>
+							<span class="field-label" data-i18n-lang="en">Message</span>
+							<textarea
+								id="gb-message"
+								name="message"
+								rows="5"
+								maxlength="1500"
+								required
+								placeholder="想看哪类主题的文章、哪篇文章读着哪里别扭、或者平时科研里有什么重复杂活希望做成小工具，都可以直接写在这儿。"
+							></textarea>
+						</label>
+
+						<div class="form-foot">
+							<label class="vis-check">
+								<input id="gb-public" name="isPublic" type="checkbox" checked />
+								<span data-i18n-lang="zh">公开显示在下方留言墙（取消勾选则仅作者可见）</span>
+								<span data-i18n-lang="en">Show publicly on the wall below (uncheck for private)</span>
+							</label>
+
+							<button type="submit" id="gb-submit" class="btn-submit">
+								<span data-i18n-lang="zh">提交留言</span>
+								<span data-i18n-lang="en">Send Note</span>
+							</button>
+						</div>
+
+						<div id="gb-status" class="gb-status" role="status" aria-live="polite"></div>
+					</form>
+				</div>
+			</section>
+
+			<!-- 下半区：公开留言墙 -->
+			<section class="wall-section">
+				<div class="wall-head">
+					<div>
+						<span class="eyebrow">PUBLIC WALL</span>
+						<h2 data-i18n-lang="zh">公开留言墙</h2>
+						<h2 data-i18n-lang="en">Public Guestbook</h2>
+					</div>
+					<div class="wall-filters mono" role="group" aria-label="按类型筛选">
+						<button type="button" class="filter-btn is-active" data-filter="all">
+							<span data-i18n-lang="zh">全部</span>
+							<span data-i18n-lang="en">All</span>
+						</button>
+						<button type="button" class="filter-btn" data-filter="topic">
+							<span data-i18n-lang="zh">想了解</span>
+							<span data-i18n-lang="en">Topics</span>
+						</button>
+						<button type="button" class="filter-btn" data-filter="feedback">
+							<span data-i18n-lang="zh">评价反馈</span>
+							<span data-i18n-lang="en">Feedback</span>
+						</button>
+						<button type="button" class="filter-btn" data-filter="tool">
+							<span data-i18n-lang="zh">工具需求</span>
+							<span data-i18n-lang="en">Tools</span>
+						</button>
+						<button type="button" class="filter-btn" data-filter="collab">
+							<span data-i18n-lang="zh">交流合作</span>
+							<span data-i18n-lang="en">Collab</span>
+						</button>
+					</div>
+				</div>
+
+				<div id="gb-wall" class="wall-list">
+					<div class="wall-empty mono">正在加载留言… / Loading notes…</div>
+				</div>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<script define:vars={{ EMAIL_NJU }}>
+	const TOPIC_MAP = {
+		topic: { zh: '想了解什么', en: 'Topic Request' },
+		feedback: { zh: '评价与反馈', en: 'Feedback' },
+		tool: { zh: '工具需求', en: 'Tool Idea' },
+		collab: { zh: '交流合作', en: 'Collaboration' },
+	};
+
+	function formatTime(iso) {
+		if (!iso) return '';
+		try {
+			const d = new Date(iso);
+			const y = d.getFullYear();
+			const m = String(d.getMonth() + 1).padStart(2, '0');
+			const day = String(d.getDate()).padStart(2, '0');
+			return `${y}-${m}-${day}`;
+		} catch {
+			return '';
+		}
+	}
+
+	function escapeHtml(str) {
+		return String(str || '')
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;');
+	}
+
+	function initGuestbook() {
+		const form = document.getElementById('guestbook-form');
+		const wall = document.getElementById('gb-wall');
+		const statusEl = document.getElementById('gb-status');
+		const submitBtn = document.getElementById('gb-submit');
+		if (!form || !wall || form.dataset.bound === '1') return;
+		form.dataset.bound = '1';
+
+		let allMessages = [];
+		let currentFilter = 'all';
+		let backendReady = true;
+
+		function setStatus(html, tone = 'info') {
+			if (!statusEl) return;
+			statusEl.className = `gb-status is-${tone}`;
+			statusEl.innerHTML = html;
+		}
+
+		function renderWall() {
+			const items =
+				currentFilter === 'all'
+					? allMessages
+					: allMessages.filter((m) => m.topic === currentFilter);
+
+			if (!backendReady) {
+				wall.innerHTML = `
+					<div class="wall-empty">
+						<p>在线留言墙的云端存储正在初始化，暂时可以直接写信到 <a class="mono" href="mailto:${EMAIL_NJU}">${EMAIL_NJU}</a>。</p>
+					</div>`;
+				return;
+			}
+
+			if (!items.length) {
+				wall.innerHTML = `
+					<div class="wall-empty">
+						<p>这一栏还没有公开留言，欢迎写下第一条。</p>
+					</div>`;
+				return;
+			}
+
+			wall.innerHTML = items
+				.map((item) => {
+					const t = TOPIC_MAP[item.topic] || TOPIC_MAP.feedback;
+					const replyHtml = item.reply
+						? `<div class="note-reply">
+								<span class="reply-badge mono">HAN BO REPLY</span>
+								<p>${escapeHtml(item.reply).replace(/\n/g, '<br />')}</p>
+							</div>`
+						: '';
+					return `
+						<article class="spec-card note-card">
+							<div class="note-meta">
+								<strong class="note-author">${escapeHtml(item.name || '匿名访客')}</strong>
+								<span class="tag-chip tag-chip--pine">${escapeHtml(t.zh)}</span>
+								<time class="note-date mono">${escapeHtml(formatTime(item.createdAt))}</time>
+							</div>
+							<p class="note-body">${escapeHtml(item.message).replace(/\n/g, '<br />')}</p>
+							${replyHtml}
+						</article>`;
+				})
+				.join('');
+		}
+
+		async function loadMessages() {
+			try {
+				const res = await fetch('/api/messages', { headers: { accept: 'application/json' } });
+				if (!res.ok) throw new Error('HTTP ' + res.status);
+				const data = await res.json();
+				backendReady = data.configured !== false;
+				allMessages = Array.isArray(data.messages) ? data.messages : [];
+				renderWall();
+			} catch {
+				backendReady = false;
+				renderWall();
+			}
+		}
+
+		document.querySelectorAll('.filter-btn').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				document.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('is-active'));
+				btn.classList.add('is-active');
+				currentFilter = btn.getAttribute('data-filter') || 'all';
+				renderWall();
+			});
+		});
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			const fd = new FormData(form);
+			const payload = {
+				topic: String(fd.get('topic') || 'feedback'),
+				name: String(fd.get('name') || '').trim(),
+				email: String(fd.get('email') || '').trim(),
+				message: String(fd.get('message') || '').trim(),
+				isPublic: Boolean(document.getElementById('gb-public')?.checked),
+				website: String(fd.get('website') || ''),
+			};
+
+			if (payload.message.length < 4) {
+				setStatus('请至少写四个字再提交。', 'error');
+				return;
+			}
+
+			submitBtn.disabled = true;
+			setStatus('正在提交…', 'info');
+
+			try {
+				const res = await fetch('/api/messages', {
+					method: 'POST',
+					headers: { 'content-type': 'application/json', accept: 'application/json' },
+					body: JSON.stringify(payload),
+				});
+				const data = await res.json().catch(() => ({}));
+
+				if (!res.ok || !data.ok) {
+					if (res.status === 503 || data.configured === false) {
+						const mailSubject = encodeURIComponent(`[AI4LAND 留言] ${TOPIC_MAP[payload.topic]?.zh || ''}`);
+						const mailBody = encodeURIComponent(
+							`称呼：${payload.name || '匿名'}\n\n${payload.message}`
+						);
+						setStatus(
+							`站内留言存储正在初始化。你可以点这里<a href="mailto:${EMAIL_NJU}?subject=${mailSubject}&body=${mailBody}">直接通过邮件发给我</a>。`,
+							'warn'
+						);
+					} else {
+						setStatus(escapeHtml(data.error || '提交失败，请稍后再试。'), 'error');
+					}
+					return;
+				}
+
+				form.reset();
+				const pubEl = document.getElementById('gb-public');
+				if (pubEl) pubEl.checked = true;
+
+				if (data.item) {
+					allMessages = [data.item, ...allMessages];
+					currentFilter = 'all';
+					document.querySelectorAll('.filter-btn').forEach((b) => {
+						b.classList.toggle('is-active', b.getAttribute('data-filter') === 'all');
+					});
+					renderWall();
+					setStatus('已收到，你的留言已经显示在下方留言墙。谢谢！', 'ok');
+				} else {
+					setStatus('已收到这条私密留言，仅作者可见。谢谢！', 'ok');
+				}
+			} catch {
+				const mailSubject = encodeURIComponent(`[AI4LAND 留言] ${TOPIC_MAP[payload.topic]?.zh || ''}`);
+				const mailBody = encodeURIComponent(`称呼：${payload.name || '匿名'}\n\n${payload.message}`);
+				setStatus(
+					`暂时连不上留言接口，你可以<a href="mailto:${EMAIL_NJU}?subject=${mailSubject}&body=${mailBody}">点此直接发邮件给我</a>。`,
+					'warn'
+				);
+			} finally {
+				submitBtn.disabled = false;
+			}
+		});
+
+		loadMessages();
+	}
+
+	document.addEventListener('astro:page-load', initGuestbook);
+	initGuestbook();
+</script>
+
+<style>
+	.contact-shell {
+		padding-top: 3.2rem;
+	}
+	.page-head {
+		padding-bottom: 1.8rem;
+		border-bottom: 1px solid var(--rule-strong);
+		margin-bottom: 2.2rem;
+	}
+	.page-head h1 {
+		font-size: clamp(1.9rem, 3vw, 2.5rem);
+		margin: 0.6rem 0 0.7rem;
+	}
+	.page-lead {
+		max-width: 720px;
+		color: var(--ink-muted);
+		font-size: 0.98rem;
+		margin: 0;
+	}
+
+	.contact-grid {
+		display: grid;
+		grid-template-columns: 360px minmax(0, 1fr);
+		gap: 2rem;
+		align-items: start;
+	}
+	.email-card,
+	.form-card {
+		padding: 1.7rem 1.75rem;
+	}
+	.email-card h2,
+	.form-card h2 {
+		font-size: 1.32rem;
+		margin: 0.55rem 0 0.6rem;
+	}
+	.card-note {
+		font-size: 0.9rem;
+		color: var(--ink-muted);
+		line-height: 1.7;
+		margin: 0 0 1.25rem;
+	}
+
+	.email-list {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		margin-bottom: 1.35rem;
+	}
+	.email-item {
+		padding: 0.85rem 0.95rem;
+		background: var(--bg-paper);
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-xs);
+	}
+	.email-meta {
+		margin-bottom: 0.5rem;
+	}
+	.email-row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 10px;
+	}
+	.email-addr {
+		font-size: 0.86rem;
+		color: var(--ink-primary);
+		text-decoration: none;
+		word-break: break-all;
+	}
+	.email-addr:hover {
+		color: var(--accent-pine);
+	}
+	.copy-btn {
+		appearance: none;
+		border: 1px solid var(--rule);
+		background: var(--bg-surface);
+		color: var(--ink-muted);
+		font-size: 0.7rem;
+		padding: 3px 9px;
+		border-radius: 2px;
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+	.copy-btn:hover,
+	.copy-btn[data-copied='true'] {
+		border-color: var(--accent-pine);
+		color: var(--accent-pine);
+	}
+
+	.other-links {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--rule);
+		font-size: 0.8rem;
+	}
+	.other-links a {
+		text-decoration: none;
+		color: var(--ink-muted);
+	}
+	.other-links a:hover {
+		color: var(--accent-pine);
+	}
+
+	/* 表单样式 */
+	.hp-field {
+		position: absolute;
+		left: -9999px;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.gb-form {
+		display: flex;
+		flex-direction: column;
+		gap: 1.05rem;
+		margin-top: 0.8rem;
+	}
+	.field-row {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1rem;
+	}
+	.field-group {
+		display: flex;
+		flex-direction: column;
+		gap: 0.42rem;
+	}
+	.field-label {
+		font-size: 0.83rem;
+		font-weight: 500;
+		color: var(--ink-body);
+	}
+	.gb-form input[type='text'],
+	.gb-form input[type='email'],
+	.gb-form textarea {
+		width: 100%;
+		box-sizing: border-box;
+		padding: 0.65rem 0.8rem;
+		font-family: var(--font-sans);
+		font-size: 0.92rem;
+		color: var(--ink-primary);
+		background: var(--bg-paper);
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-xs);
+		outline: none;
+		transition: border-color 0.16s ease;
+	}
+	.gb-form textarea {
+		resize: vertical;
+		line-height: 1.65;
+	}
+	.gb-form input:focus,
+	.gb-form textarea:focus {
+		border-color: var(--accent-pine);
+	}
+
+	.topic-pills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+	.topic-pill {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		cursor: pointer;
+	}
+	.topic-pill input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.topic-pill span {
+		padding: 0.36rem 0.78rem;
+		font-size: 0.82rem;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-xs);
+		background: var(--bg-paper);
+		color: var(--ink-muted);
+		transition: all 0.15s ease;
+	}
+	.topic-pill input:checked ~ span {
+		background: var(--accent-pine);
+		border-color: var(--accent-pine);
+		color: #ffffff;
+	}
+	:global(html[data-theme='dark']) .topic-pill input:checked ~ span {
+		color: #0b1316;
+		font-weight: 600;
+	}
+
+	.form-foot {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-top: 0.3rem;
+	}
+	.vis-check {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 0.84rem;
+		color: var(--ink-muted);
+		cursor: pointer;
+	}
+	.vis-check input {
+		accent-color: var(--accent-pine);
+	}
+	.btn-submit {
+		appearance: none;
+		border: 1px solid var(--accent-pine);
+		background: var(--accent-pine);
+		color: #ffffff;
+		height: 40px;
+		padding: 0 22px;
+		font-family: var(--font-sans);
+		font-size: 0.9rem;
+		font-weight: 500;
+		border-radius: var(--radius-sm);
+		cursor: pointer;
+		transition: background-color 0.16s ease, opacity 0.16s ease;
+	}
+	.btn-submit:hover:not(:disabled) {
+		background: var(--accent-pine-hover);
+	}
+	.btn-submit:disabled {
+		opacity: 0.6;
+		cursor: wait;
+	}
+	:global(html[data-theme='dark']) .btn-submit {
+		color: #0b1316;
+		font-weight: 600;
+	}
+
+	.gb-status {
+		font-size: 0.86rem;
+		min-height: 1.2em;
+	}
+	.gb-status.is-ok {
+		color: var(--accent-pine);
+	}
+	.gb-status.is-error {
+		color: var(--accent-terra);
+	}
+	.gb-status.is-warn {
+		color: var(--ink-muted);
+	}
+
+	/* 留言墙 */
+	.wall-section {
+		margin-top: 3.6rem;
+		padding-top: 2.2rem;
+		border-top: 1px solid var(--rule-strong);
+	}
+	.wall-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 1.5rem;
+	}
+	.wall-head h2 {
+		font-size: 1.45rem;
+		margin: 0.45rem 0 0;
+	}
+	.wall-filters {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.filter-btn {
+		appearance: none;
+		border: 1px solid var(--rule);
+		background: var(--bg-surface);
+		color: var(--ink-muted);
+		font-family: var(--font-sans);
+		font-size: 0.78rem;
+		padding: 0.3rem 0.7rem;
+		border-radius: 2px;
+		cursor: pointer;
+	}
+	.filter-btn.is-active,
+	.filter-btn:hover {
+		border-color: var(--accent-pine);
+		color: var(--accent-pine);
+	}
+
+	.wall-list {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.wall-empty {
+		padding: 2rem 1.5rem;
+		border: 1px dashed var(--rule-strong);
+		border-radius: var(--radius-xs);
+		color: var(--ink-muted);
+		font-size: 0.9rem;
+		text-align: center;
+	}
+	.wall-empty p {
+		margin: 0;
+	}
+	:global(.note-card) {
+		padding: 1.3rem 1.45rem;
+	}
+	:global(.note-meta) {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 0.7rem;
+	}
+	:global(.note-author) {
+		font-size: 0.96rem;
+		color: var(--ink-primary);
+	}
+	:global(.note-date) {
+		margin-left: auto;
+		font-size: 0.74rem;
+		color: var(--ink-faint);
+	}
+	:global(.note-body) {
+		margin: 0;
+		font-size: 0.94rem;
+		line-height: 1.78;
+		color: var(--ink-body);
+	}
+	:global(.note-reply) {
+		margin-top: 0.95rem;
+		padding: 0.75rem 0.95rem;
+		background: var(--bg-paper);
+		border-left: 2px solid var(--accent-pine);
+		font-size: 0.88rem;
+		color: var(--ink-muted);
+	}
+	:global(.reply-badge) {
+		display: block;
+		font-size: 0.68rem;
+		letter-spacing: 0.08em;
+		color: var(--accent-pine);
+		margin-bottom: 0.3rem;
+	}
+	:global(.note-reply p) {
+		margin: 0;
+		line-height: 1.65;
+	}
+
+	@media (max-width: 900px) {
+		.contact-grid {
+			grid-template-columns: 1fr;
+		}
+		.field-row {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

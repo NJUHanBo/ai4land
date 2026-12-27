@@ -2,7 +2,7 @@
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
+import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
 ---
 
 <!doctype html>
@@ -40,6 +40,12 @@ import { GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
 
 							<dt class="mono">LOCATION</dt>
 							<dd class="mono">Nanjing · 32.118°N, 118.958°E</dd>
+
+							<dt class="mono">EMAIL</dt>
+							<dd class="mono dossier-emails">
+								<a href={`mailto:${EMAIL_NJU}`}>{EMAIL_NJU}</a><br />
+								<a href={`mailto:${EMAIL_CAM}`}>{EMAIL_CAM}</a>
+							</dd>
 						</dl>
 
 						<div class="dossier-tags" data-i18n-lang="zh">
@@ -58,6 +64,10 @@ import { GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
 						</div>
 
 						<div class="dossier-links mono">
+							<a href="/contact">
+								<span data-i18n-lang="zh">在线留言与反馈 &rarr;</span>
+								<span data-i18n-lang="en">Guestbook &amp; Contact &rarr;</span>
+							</a>
 							<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo) ↗</a>
 							<a href="/tools">
 								<span data-i18n-lang="zh">开源工具清单 &rarr;</span>
@@ -164,6 +174,15 @@ import { GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
 		font-size: 0.88rem;
 		color: var(--ink-primary);
 		line-height: 1.55;
+	}
+	.dossier-emails a {
+		font-size: 0.8rem;
+		color: var(--ink-primary);
+		text-decoration: none;
+		word-break: break-all;
+	}
+	.dossier-emails a:hover {
+		color: var(--accent-pine);
 	}
 	.dossier-tags {
 		display: flex;

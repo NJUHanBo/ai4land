@@ -1,5 +1,5 @@
 ---
-import { GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
+import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
 const today = new Date();
 ---
 
@@ -42,17 +42,19 @@ const today = new Date();
 					<span data-i18n-lang="zh">关于我</span>
 					<span data-i18n-lang="en">About</span>
 				</a>
+				<a href="/contact">
+					<span data-i18n-lang="zh">留言与联系</span>
+					<span data-i18n-lang="en">Contact &amp; Guestbook</span>
+				</a>
 			</div>
 			<div class="link-group">
-				<span class="group-label mono">FEEDS</span>
+				<span class="group-label mono">CONTACT &amp; FEEDS</span>
+				<a class="mono" href={`mailto:${EMAIL_NJU}`}>{EMAIL_NJU}</a>
+				<a class="mono" href={`mailto:${EMAIL_CAM}`}>{EMAIL_CAM}</a>
 				<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo)</a>
 				<a href="/rss.xml">
 					<span data-i18n-lang="zh">RSS 订阅</span>
 					<span data-i18n-lang="en">RSS Feed</span>
-				</a>
-				<a href="/sitemap-index.xml">
-					<span data-i18n-lang="zh">站点地图</span>
-					<span data-i18n-lang="en">Sitemap</span>
 				</a>
 			</div>
 		</div>

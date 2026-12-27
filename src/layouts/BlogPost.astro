@@ -180,6 +180,23 @@ const tocEn = (headingsEn.length > 0 ? headingsEn : headingsZh).filter((h) => h.
 						<slot name="en" />
 					</article>
 
+					<aside class="post-feedback spec-card">
+						<div class="post-feedback__copy">
+							<strong data-i18n-lang="zh">读完有想法，或还有想看的话题？</strong>
+							<strong data-i18n-lang="en">Have feedback or a topic request?</strong>
+							<p data-i18n-lang="zh">
+								欢迎直接去留言板提建议、点题，或者发邮件交流（无需登录）。
+							</p>
+							<p data-i18n-lang="en">
+								Leave a note on the guestbook or send an email directly—no login needed.
+							</p>
+						</div>
+						<a class="post-feedback__btn mono" href="/contact">
+							<span data-i18n-lang="zh">去留言或联系 &rarr;</span>
+							<span data-i18n-lang="en">Leave a note &rarr;</span>
+						</a>
+					</aside>
+
 					{(prevPost || nextPost) && (
 						<nav class="post-neighbors" aria-label="相邻文章 / Neighboring notes">
 							{prevPost ? (
@@ -499,6 +516,43 @@ const tocEn = (headingsEn.length > 0 ? headingsEn : headingsZh).filter((h) => h.
 		.kit-pill {
 			margin-left: 0;
 		}
+	}
+	.post-feedback {
+		margin-top: 2.6rem;
+		padding: 1.25rem 1.4rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem 1.5rem;
+	}
+	.post-feedback__copy strong {
+		display: block;
+		font-size: 0.98rem;
+		color: var(--ink-primary);
+		margin-bottom: 0.25rem;
+	}
+	.post-feedback__copy p {
+		margin: 0;
+		font-size: 0.88rem;
+		color: var(--ink-muted);
+	}
+	.post-feedback__btn {
+		display: inline-flex;
+		align-items: center;
+		height: 36px;
+		padding: 0 14px;
+		border: 1px solid var(--accent-pine);
+		border-radius: var(--radius-xs);
+		color: var(--accent-pine);
+		text-decoration: none;
+		font-size: 0.8rem;
+		font-weight: 500;
+		flex-shrink: 0;
+	}
+	.post-feedback__btn:hover {
+		background: var(--accent-pine);
+		color: #ffffff;
 	}
 	@media (max-width: 640px) {
 		.post-neighbors {
