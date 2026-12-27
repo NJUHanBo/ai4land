@@ -43,14 +43,13 @@ const posts = (await getCollection('blog'))
 					<div class="hero-grid">
 						<div class="hero-left">
 							<div class="eyebrow">EARTH &amp; LAND-SYSTEM SCIENCE · NANJING</div>
-							<h1 class="hero-title" data-i18n-lang="zh">
-								地球科学、空间因果<br />
-								与可复现 AI 科研工作流
-							</h1>
-							<h1 class="hero-title hero-title--en" data-i18n-lang="en">
-								Earth Science, Spatial Causality<br />
-								&amp; Reproducible AI Workflows
-							</h1>
+							<h1 class="hero-title">AI for Land</h1>
+							<p class="hero-slogan" data-i18n-lang="zh">
+								跨越田块的周界、尺度的边界、知识的视界。
+							</p>
+							<p class="hero-slogan hero-slogan--en" data-i18n-lang="en">
+								Beyond the edges of fields, the boundaries of scale, and the horizons of knowledge.
+							</p>
 
 							<p class="hero-affil" data-i18n-lang="zh">
 								<span class="status-dot" aria-hidden="true"></span>
@@ -366,17 +365,28 @@ const posts = (await getCollection('blog'))
 		align-items: center;
 	}
 	.hero-title {
-		margin-top: 1rem;
-		font-size: clamp(2.05rem, 3.6vw, 3rem);
-		line-height: 1.22;
-		letter-spacing: -0.02em;
+		margin-top: 0.9rem;
+		font-size: clamp(2.55rem, 4.6vw, 3.75rem);
+		line-height: 1.08;
+		letter-spacing: -0.03em;
 	}
-	.hero-title--en {
-		font-size: clamp(2rem, 3.4vw, 2.85rem);
-		line-height: 1.16;
+	.hero-slogan {
+		margin: 0.95rem 0 0;
+		font-size: clamp(1.08rem, 1.65vw, 1.32rem);
+		line-height: 1.55;
+		font-weight: 500;
+		color: var(--ink-body);
+		letter-spacing: 0.01em;
+		max-width: 34ch;
+	}
+	.hero-slogan--en {
+		font-size: clamp(1.02rem, 1.45vw, 1.2rem);
+		line-height: 1.5;
+		letter-spacing: -0.005em;
+		max-width: 46ch;
 	}
 	.hero-affil {
-		margin: 1.25rem 0 1.85rem;
+		margin: 1.2rem 0 1.85rem;
 		display: inline-flex;
 		align-items: center;
 		gap: 10px;
