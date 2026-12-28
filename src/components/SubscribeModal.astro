@@ -1,0 +1,350 @@
+<div
+	id="subscribe-modal"
+	class="sub-backdrop"
+	hidden
+	role="dialog"
+	aria-modal="true"
+	aria-label="订阅邮件周报 / Subscribe to Email Digest"
+>
+	<div class="sub-panel">
+		<div class="sub-panel__top">
+			<span class="eyebrow">EMAIL DIGEST</span>
+			<button
+				type="button"
+				class="sub-close mono"
+				data-close-subscribe
+				aria-label="关闭 / Close"
+			>
+				ESC
+			</button>
+		</div>
+
+		<h2 class="sub-panel__title" data-i18n-lang="zh">订阅 AI4LAND 邮件周报</h2>
+		<h2 class="sub-panel__title" data-i18n-lang="en">Subscribe to AI4LAND</h2>
+		<p class="sub-panel__desc" data-i18n-lang="zh">每周更新，随时一键退订。</p>
+		<p class="sub-panel__desc" data-i18n-lang="en">Weekly digest, one-click unsubscribe.</p>
+
+		<form class="sub-modal-form" data-subscribe-form novalidate>
+			<div class="sub-hp" aria-hidden="true">
+				<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+			</div>
+			<div class="sub-modal-row">
+				<input
+					id="subscribe-modal-input"
+					type="email"
+					name="email"
+					class="sub-modal-input"
+					required
+					maxlength="160"
+					autocomplete="email"
+					placeholder="输入你的邮箱..."
+					data-placeholder-zh="输入你的邮箱..."
+					data-placeholder-en="Enter your email..."
+					aria-label="邮箱地址 / Email address"
+				/>
+				<button type="submit" class="sub-modal-btn">
+					<span data-i18n-lang="zh">订阅</span>
+					<span data-i18n-lang="en">Subscribe</span>
+				</button>
+			</div>
+			<p class="sub-modal-status" data-subscribe-status role="status" aria-live="polite"></p>
+		</form>
+
+		<div class="sub-panel__foot mono">
+			<span data-i18n-lang="zh">也可直接订阅源：</span>
+			<span data-i18n-lang="en">Or subscribe via feed:</span>
+			<a href="/rss.xml">RSS</a>
+			<span>&middot;</span>
+			<a href="/feed.json">JSON Feed</a>
+		</div>
+	</div>
+</div>
+
+<style>
+	.sub-backdrop {
+		position: fixed;
+		inset: 0;
+		z-index: 210;
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		padding: min(16vh, 128px) 16px 24px;
+		background: rgba(14, 20, 24, 0.48);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+	}
+	.sub-backdrop[hidden] {
+		display: none;
+	}
+	.sub-panel {
+		width: 100%;
+		max-width: 460px;
+		background: var(--bg-surface);
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-md);
+		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+		padding: 1.5rem 1.6rem 1.35rem;
+	}
+	.sub-panel__top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		margin-bottom: 0.75rem;
+	}
+	.sub-close {
+		appearance: none;
+		border: 1px solid var(--rule);
+		border-radius: var(--radius-xs);
+		background: var(--bg-paper);
+		color: var(--ink-muted);
+		font-size: 0.68rem;
+		padding: 2px 7px;
+		cursor: pointer;
+	}
+	.sub-close:hover {
+		border-color: var(--accent-pine);
+		color: var(--accent-pine);
+	}
+	.sub-panel__title {
+		font-size: 1.32rem;
+		margin: 0 0 0.35rem;
+	}
+	.sub-panel__desc {
+		margin: 0 0 1.2rem;
+		font-size: 0.9rem;
+		color: var(--ink-muted);
+	}
+	.sub-hp {
+		position: absolute;
+		left: -9999px;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.sub-modal-row {
+		display: flex;
+		gap: 8px;
+	}
+	.sub-modal-input {
+		flex: 1;
+		min-width: 0;
+		height: 40px;
+		padding: 0 12px;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-xs);
+		background: var(--bg-paper);
+		color: var(--ink-primary);
+		font-family: var(--font-sans);
+		font-size: 0.92rem;
+		outline: none;
+		transition: border-color 0.16s ease;
+	}
+	.sub-modal-input::placeholder {
+		color: var(--ink-faint);
+	}
+	.sub-modal-input:focus {
+		border-color: var(--accent-pine);
+	}
+	.sub-modal-btn {
+		appearance: none;
+		height: 40px;
+		padding: 0 18px;
+		border: 1px solid var(--accent-pine);
+		border-radius: var(--radius-xs);
+		background: var(--accent-pine);
+		color: #ffffff;
+		font-family: var(--font-sans);
+		font-size: 0.88rem;
+		font-weight: 500;
+		cursor: pointer;
+		flex-shrink: 0;
+		transition: background-color 0.16s ease, opacity 0.16s ease;
+	}
+	.sub-modal-btn:hover:not(:disabled) {
+		background: var(--accent-pine-hover);
+	}
+	.sub-modal-btn:disabled {
+		opacity: 0.6;
+		cursor: wait;
+	}
+	:global(html[data-theme='dark']) .sub-modal-btn {
+		color: #0b1316;
+		font-weight: 600;
+	}
+	.sub-modal-status {
+		margin: 0.55rem 0 0;
+		font-size: 0.82rem;
+		min-height: 1.3em;
+		color: var(--ink-muted);
+	}
+	.sub-modal-status[data-tone='ok'] {
+		color: var(--accent-pine);
+	}
+	.sub-modal-status[data-tone='error'] {
+		color: var(--accent-terra);
+	}
+	.sub-panel__foot {
+		margin-top: 1.15rem;
+		padding-top: 0.85rem;
+		border-top: 1px solid var(--rule);
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 0.74rem;
+		color: var(--ink-faint);
+	}
+	.sub-panel__foot a {
+		color: var(--ink-muted);
+		text-decoration: none;
+	}
+	.sub-panel__foot a:hover {
+		color: var(--accent-pine);
+	}
+	@media (max-width: 480px) {
+		.sub-modal-row {
+			flex-direction: column;
+		}
+		.sub-modal-btn {
+			width: 100%;
+		}
+	}
+</style>
+
+<script>
+	function bindSubscribeSystem() {
+		const isEn = () => document.documentElement.getAttribute('data-lang') === 'en';
+
+		// 1. 绑定弹窗开关（仅用户主动点击触发，绝不自动弹出）
+		const modal = document.getElementById('subscribe-modal');
+		const modalInput = document.getElementById('subscribe-modal-input') as HTMLInputElement | null;
+
+		const openModal = () => {
+			if (!modal) return;
+			modal.hidden = false;
+			requestAnimationFrame(() => modalInput?.focus());
+		};
+		const closeModal = () => {
+			if (!modal) return;
+			modal.hidden = true;
+		};
+
+		document.querySelectorAll<HTMLElement>('[data-open-subscribe]').forEach((btn) => {
+			if (btn.dataset.subOpenBound === '1') return;
+			btn.dataset.subOpenBound = '1';
+			btn.addEventListener('click', openModal);
+		});
+
+		document.querySelectorAll<HTMLElement>('[data-close-subscribe]').forEach((btn) => {
+			if (btn.dataset.subCloseBound === '1') return;
+			btn.dataset.subCloseBound = '1';
+			btn.addEventListener('click', closeModal);
+		});
+
+		if (modal && modal.dataset.backdropBound !== '1') {
+			modal.dataset.backdropBound = '1';
+			modal.addEventListener('click', (e) => {
+				if (e.target === modal) closeModal();
+			});
+		}
+
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.key === 'Escape' && modal && !modal.hidden) {
+				e.preventDefault();
+				closeModal();
+			}
+		};
+		window.addEventListener('keydown', onKeyDown);
+		document.addEventListener(
+			'astro:before-swap',
+			() => {
+				window.removeEventListener('keydown', onKeyDown);
+			},
+			{ once: true },
+		);
+
+		// 2. 统一绑定全站所有 [data-subscribe-form]（顶栏浮层 + 文章末尾嵌入表单）
+		document.querySelectorAll<HTMLFormElement>('[data-subscribe-form]').forEach((form) => {
+			if (form.dataset.subFormBound === '1') return;
+			form.dataset.subFormBound = '1';
+
+			const statusEl = form.querySelector<HTMLElement>('[data-subscribe-status]');
+			const submitBtn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+			const emailInput = form.querySelector<HTMLInputElement>('input[name="email"]');
+
+			const setStatus = (text: string, tone: 'info' | 'ok' | 'error' = 'info') => {
+				if (!statusEl) return;
+				statusEl.dataset.tone = tone;
+				statusEl.textContent = text;
+			};
+
+			form.addEventListener('submit', async (e) => {
+				e.preventDefault();
+				const en = isEn();
+				const fd = new FormData(form);
+				const email = String(fd.get('email') || '').trim();
+				const website = String(fd.get('website') || '');
+
+				if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+					setStatus(en ? 'Please enter a valid email address.' : '邮箱格式看起来不太对，请检查一下。', 'error');
+					emailInput?.focus();
+					return;
+				}
+
+				if (submitBtn) submitBtn.disabled = true;
+				setStatus(en ? 'Subscribing…' : '正在提交…', 'info');
+
+				try {
+					const res = await fetch('/api/subscribe', {
+						method: 'POST',
+						headers: { 'content-type': 'application/json', accept: 'application/json' },
+						body: JSON.stringify({
+							email,
+							lang: en ? 'en' : 'zh',
+							website,
+						}),
+					});
+					const data = await res.json().catch(() => ({}));
+
+					if (!res.ok || !data.ok) {
+						const msg = en
+							? data.errorEn || data.error || 'Failed to subscribe. Please try again later.'
+							: data.error || '提交失败，请稍后再试。';
+						setStatus(msg, 'error');
+						return;
+					}
+
+					form.reset();
+					if (data.alreadySubscribed) {
+						setStatus(
+							en ? 'This email is already subscribed.' : '这个邮箱已经订阅过了，无需重复提交。',
+							'ok',
+						);
+					} else if (data.welcomed) {
+						setStatus(
+							en
+								? 'Subscribed! A welcome email has been sent to your inbox.'
+								: '订阅成功，已向你的邮箱发出一封确认邮件。',
+							'ok',
+						);
+					} else {
+						setStatus(
+							en ? 'Subscribed! You will receive the weekly digest.' : '订阅成功，有新文章时会在每周周报发给你。',
+							'ok',
+						);
+					}
+				} catch {
+					setStatus(
+						en
+							? 'Could not reach the subscription service. Please try again later.'
+							: '暂时连不上订阅服务，请稍后再试。',
+						'error',
+					);
+				} finally {
+					if (submitBtn) submitBtn.disabled = false;
+				}
+			});
+		});
+	}
+
+	document.addEventListener('astro:page-load', bindSubscribeSystem);
+</script>

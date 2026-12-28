@@ -56,6 +56,41 @@
      ```
 5. 保存后在 Pages **Deployments** 里点一次 **Retry deployment**（或等下次 `git push` 自动重新部署），留言板和邮件通知即刻上线。
 
+## 5. 开启邮箱周报订阅与每周自动发信（Resend 免费版 + GitHub Actions）
+
+站点顶部导航栏「订阅」按钮与每篇文章末尾已内置邮件订阅表单，后端接口为 `functions/api/subscribe.js` 与 `functions/api/unsubscribe.js`，支持 RFC 8058 一键退订。
+
+### 5.1 在 Resend 验证发信域名 `ai4land.org`
+1. 登录 [resend.com](https://resend.com)（免费版每日 100 封、每月 3,000 封）。
+2. 进入 **Domains → Add Domain**，填写 `ai4land.org`（区域选 Tokyo 或默认）。
+3. Resend 支持 **Cloudflare 一键自动写入 DNS**（点一下授权即可自动补齐 DKIM 与 SPF 记录）；验证变绿后，即可用 `AI4LAND <digest@ai4land.org>` 发信。
+4. 进入 **API Keys → Create API Key**，记下生成的 `re_...` 密钥。
+
+### 5.2 配置 Cloudflare Pages Secrets
+进入 **Workers & Pages → ai4land → Settings → Variables and Secrets**：
+- 确认已绑定 KV `AI4LAND_MESSAGES`（订阅接口默认自动复用该 KV；如想独立存放，可另建并绑定 `AI4LAND_SUBSCRIBERS`）。
+- 新增 Secret `RESEND_API_KEY` = 上一步拿到的 Resend API Key（配置后新读者订阅会立刻收到一封含一键退订链接的确认邮件）。
+- 确认已设置 `ADMIN_TOKEN`（与留言板共用）。
+- 可选变量 `DIGEST_FROM` = `AI4LAND <digest@ai4land.org>`。
+
+### 5.3 配置 GitHub Actions 每周自动发周报
+进入 GitHub 仓库 **Settings → Secrets and variables → Actions → New repository secret**，添加两条：
+- `RESEND_API_KEY`
+- `ADMIN_TOKEN`（与 Cloudflare Pages 里填的完全一致）
+
+工作流位于 `.github/workflows/weekly-digest.yml`，默认每周一北京时间 08:30 自动检查过去 7 天的新文章：
+- 当周无新文章时自动静默跳过；
+- 有新文章时按订阅者当时在站内的语言偏好发送中文或英文周报，并在 KV 中记录已发文章 ID 避免重复发送。
+
+也可以在本地或 GitHub Actions 页面手动演练和发测试邮件：
+```bash
+# 本地演练预览本周邮件内容（不发信）
+node scripts/send-weekly-digest.mjs --dry-run
+
+# 发一封测试周报到自己邮箱检查排版
+RESEND_API_KEY=re_xxx node scripts/send-weekly-digest.mjs --test-to hanbonju@nju.edu.cn
+```
+
 ## 日常更新文章
 
 在 `src/content/blog/` 下新增 `.md` 文件，本地跑一遍 `npm run build` 确认无误后推送到 `main`，Cloudflare Pages 约 1 分钟内自动更新线上站点。

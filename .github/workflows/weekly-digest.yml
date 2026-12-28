@@ -1,0 +1,52 @@
+name: Weekly Email Digest
+
+on:
+  schedule:
+    # 每周一北京时间 08:30（UTC 00:30）检查过去 7 天的新文章并发送周报
+    - cron: '30 0 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '仅演练不实际发信 (true/false)'
+        required: false
+        default: 'true'
+        type: boolean
+      days:
+        description: '回溯天数（默认 7 天）'
+        required: false
+        default: '7'
+        type: string
+      test_to:
+        description: '仅发测试周报到指定邮箱（留空则按正式流程）'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Send weekly digest
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
+          SITE_URL: https://ai4land.org
+          DIGEST_FROM: 'AI4LAND <digest@ai4land.org>'
+          DIGEST_REPLY_TO: 'hanbonju@nju.edu.cn'
+        run: |
+          ARGS="--days ${{ inputs.days || '7' }}"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          if [ -n "${{ inputs.test_to }}" ]; then
+            ARGS="$ARGS --test-to ${{ inputs.test_to }}"
+          fi
+          node scripts/send-weekly-digest.mjs $ARGS

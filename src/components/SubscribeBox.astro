@@ -1,0 +1,154 @@
+---
+interface Props {
+	compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<aside class:list={['subscribe-box', 'spec-card', compact && 'subscribe-box--compact']}>
+	<div class="subscribe-box__head">
+		<div class="subscribe-box__copy">
+			<span class="eyebrow">EMAIL DIGEST</span>
+			<h2 class="subscribe-box__title" data-i18n-lang="zh">订阅邮件周报</h2>
+			<h2 class="subscribe-box__title" data-i18n-lang="en">Email Digest</h2>
+			<p class="subscribe-box__desc" data-i18n-lang="zh">每周更新，随时一键退订。</p>
+			<p class="subscribe-box__desc" data-i18n-lang="en">Weekly digest, one-click unsubscribe.</p>
+		</div>
+
+		<form class="subscribe-form" data-subscribe-form novalidate>
+			<div class="sub-hp" aria-hidden="true">
+				<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+			</div>
+			<div class="subscribe-form__row">
+				<input
+					type="email"
+					name="email"
+					class="subscribe-input"
+					required
+					maxlength="160"
+					autocomplete="email"
+					placeholder="输入你的邮箱..."
+					data-placeholder-zh="输入你的邮箱..."
+					data-placeholder-en="Enter your email..."
+					aria-label="邮箱地址 / Email address"
+				/>
+				<button type="submit" class="subscribe-btn">
+					<span data-i18n-lang="zh">订阅</span>
+					<span data-i18n-lang="en">Subscribe</span>
+				</button>
+			</div>
+			<p class="subscribe-status" data-subscribe-status role="status" aria-live="polite"></p>
+		</form>
+	</div>
+</aside>
+
+<style>
+	.subscribe-box {
+		margin-top: 2.6rem;
+		padding: 1.45rem 1.55rem;
+	}
+	.subscribe-box--compact {
+		margin-top: 1.8rem;
+		padding: 1.25rem 1.4rem;
+	}
+	.subscribe-box__head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.15rem 1.8rem;
+	}
+	.subscribe-box__copy {
+		flex: 1 1 220px;
+		min-width: 0;
+	}
+	.subscribe-box__title {
+		font-size: 1.14rem;
+		margin: 0.35rem 0 0.25rem;
+	}
+	.subscribe-box__desc {
+		margin: 0;
+		font-size: 0.88rem;
+		color: var(--ink-muted);
+	}
+	.subscribe-form {
+		flex: 1.15 1 280px;
+		min-width: 0;
+	}
+	.sub-hp {
+		position: absolute;
+		left: -9999px;
+		opacity: 0;
+		pointer-events: none;
+	}
+	.subscribe-form__row {
+		display: flex;
+		gap: 8px;
+	}
+	.subscribe-input {
+		flex: 1;
+		min-width: 0;
+		height: 38px;
+		padding: 0 12px;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-xs);
+		background: var(--bg-paper);
+		color: var(--ink-primary);
+		font-family: var(--font-sans);
+		font-size: 0.88rem;
+		outline: none;
+		transition: border-color 0.16s ease;
+	}
+	.subscribe-input::placeholder {
+		color: var(--ink-faint);
+	}
+	.subscribe-input:focus {
+		border-color: var(--accent-pine);
+	}
+	.subscribe-btn {
+		appearance: none;
+		height: 38px;
+		padding: 0 16px;
+		border: 1px solid var(--accent-pine);
+		border-radius: var(--radius-xs);
+		background: var(--accent-pine);
+		color: #ffffff;
+		font-family: var(--font-sans);
+		font-size: 0.86rem;
+		font-weight: 500;
+		cursor: pointer;
+		flex-shrink: 0;
+		transition: background-color 0.16s ease, opacity 0.16s ease;
+	}
+	.subscribe-btn:hover:not(:disabled) {
+		background: var(--accent-pine-hover);
+	}
+	.subscribe-btn:disabled {
+		opacity: 0.6;
+		cursor: wait;
+	}
+	:global(html[data-theme='dark']) .subscribe-btn {
+		color: #0b1316;
+		font-weight: 600;
+	}
+	.subscribe-status {
+		margin: 0.45rem 0 0;
+		font-size: 0.8rem;
+		min-height: 1.25em;
+		color: var(--ink-muted);
+	}
+	.subscribe-status[data-tone='ok'] {
+		color: var(--accent-pine);
+	}
+	.subscribe-status[data-tone='error'] {
+		color: var(--accent-terra);
+	}
+	@media (max-width: 560px) {
+		.subscribe-form__row {
+			flex-direction: column;
+		}
+		.subscribe-btn {
+			width: 100%;
+		}
+	}
+</style>
