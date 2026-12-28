@@ -1,136 +1,188 @@
 ---
-import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../consts';
+import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL } from '../consts';
 const today = new Date();
 ---
 
 <footer class="site-footer">
-	<div class="container footer-grid">
-		<div class="footer-colophon">
-			<div class="footer-brand">
-				<span class="footer-dot" aria-hidden="true"></span>
-				<strong data-i18n-lang="zh">{SITE_TITLE}</strong>
-				<strong data-i18n-lang="en">{SITE_TITLE_EN}</strong>
+	<div class="container">
+		<div class="footer-grid">
+			<div class="footer-colophon">
+				<div class="footer-brand">
+					<span class="footer-dot" aria-hidden="true"></span>
+					<strong class="mono footer-code">AI4LAND</strong>
+					<span class="footer-owner" data-i18n-lang="zh">韩博</span>
+					<span class="footer-owner" data-i18n-lang="en">Han Bo</span>
+				</div>
+				<p class="footer-desc" data-i18n-lang="zh">
+					南京大学地理与海洋科学学院 · 土地系统科学、空间因果推断与可复现 AI 科研工作流笔记。
+				</p>
+				<p class="footer-desc" data-i18n-lang="en">
+					School of Geography and Ocean Science, Nanjing University · Notes on land-system science,
+					spatial causal inference, and reproducible AI research workflows.
+				</p>
 			</div>
-			<p class="footer-desc" data-i18n-lang="zh">
-				南京大学地理与海洋科学学院 · 土地系统科学、空间因果推断与可复现 AI 科研工作流笔记。
-			</p>
-			<p class="footer-desc" data-i18n-lang="en">
-				School of Geography and Ocean Science, Nanjing University · Notes on land-system science,
-				spatial causal inference, and reproducible AI research workflows.
-			</p>
-			<div class="footer-meta mono">
-				&copy; {today.getFullYear()} Han Bo &middot; 32.118°N, 118.958°E &middot; Built with Astro
+
+			<div class="footer-links">
+				<div class="link-group">
+					<span class="group-label mono">INDEX</span>
+					<a href="/">
+						<span data-i18n-lang="zh">首页</span>
+						<span data-i18n-lang="en">Home</span>
+					</a>
+					<a href="/blog">
+						<span data-i18n-lang="zh">文章</span>
+						<span data-i18n-lang="en">Writing</span>
+					</a>
+					<a href="/tools">
+						<span data-i18n-lang="zh">开源工具</span>
+						<span data-i18n-lang="en">Tools</span>
+					</a>
+					<a href="/about">
+						<span data-i18n-lang="zh">关于</span>
+						<span data-i18n-lang="en">About</span>
+					</a>
+					<a href="/contact">
+						<span data-i18n-lang="zh">留言联系</span>
+						<span data-i18n-lang="en">Contact</span>
+					</a>
+				</div>
+
+				<div class="link-group">
+					<span class="group-label mono">CONTACT &amp; FEEDS</span>
+					<div class="footer-email-row">
+						<a class="mono" href={`mailto:${EMAIL_NJU}`}>{EMAIL_NJU}</a>
+						<button type="button" class="footer-copy mono" data-copy-text={EMAIL_NJU} aria-label="复制南京大学邮箱 / Copy NJU email">
+							<span class="copy-stack">
+								<span class="copy-state-idle">
+									<span data-i18n-lang="zh">复制</span>
+									<span data-i18n-lang="en">Copy</span>
+								</span>
+								<span class="copy-state-done" aria-hidden="true">✓</span>
+							</span>
+						</button>
+					</div>
+					<div class="footer-email-row">
+						<a class="mono" href={`mailto:${EMAIL_CAM}`}>{EMAIL_CAM}</a>
+						<button type="button" class="footer-copy mono" data-copy-text={EMAIL_CAM} aria-label="复制剑桥邮箱 / Copy Cambridge email">
+							<span class="copy-stack">
+								<span class="copy-state-idle">
+									<span data-i18n-lang="zh">复制</span>
+									<span data-i18n-lang="en">Copy</span>
+								</span>
+								<span class="copy-state-done" aria-hidden="true">✓</span>
+							</span>
+						</button>
+					</div>
+					<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo)</a>
+					<button type="button" class="footer-action" data-open-subscribe>
+						<span data-i18n-lang="zh">邮件周报订阅</span>
+						<span data-i18n-lang="en">Email Digest</span>
+					</button>
+					<div class="footer-feeds mono">
+						<a href="/rss.xml">RSS</a>
+						<span>&middot;</span>
+						<a href="/feed.json">JSON Feed</a>
+					</div>
+				</div>
 			</div>
 		</div>
 
-		<div class="footer-links">
-			<div class="link-group">
-				<span class="group-label mono">INDEX</span>
-				<a href="/">
-					<span data-i18n-lang="zh">首页</span>
-					<span data-i18n-lang="en">Home</span>
-				</a>
-				<a href="/blog">
-					<span data-i18n-lang="zh">全部文章</span>
-					<span data-i18n-lang="en">Writing</span>
-				</a>
-				<a href="/tools">
-					<span data-i18n-lang="zh">开源工具</span>
-					<span data-i18n-lang="en">Open-Source Kits</span>
-				</a>
-				<a href="/about">
-					<span data-i18n-lang="zh">关于我</span>
-					<span data-i18n-lang="en">About</span>
-				</a>
-				<a href="/contact">
-					<span data-i18n-lang="zh">留言与联系</span>
-					<span data-i18n-lang="en">Contact &amp; Guestbook</span>
-				</a>
-			</div>
-			<div class="link-group">
-				<span class="group-label mono">CONTACT &amp; FEEDS</span>
-				<a class="mono" href={`mailto:${EMAIL_NJU}`}>{EMAIL_NJU}</a>
-				<a class="mono" href={`mailto:${EMAIL_CAM}`}>{EMAIL_CAM}</a>
-				<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub (@NJUHanBo)</a>
-				<button type="button" class="footer-action" data-open-subscribe>
-					<span data-i18n-lang="zh">邮件周报订阅</span>
-					<span data-i18n-lang="en">Email Digest</span>
-				</button>
-				<a href="/rss.xml">
-					<span data-i18n-lang="zh">RSS 订阅</span>
-					<span data-i18n-lang="en">RSS Feed</span>
-				</a>
-				<a href="/feed.json">
-					<span data-i18n-lang="zh">JSON Feed</span>
-					<span data-i18n-lang="en">JSON Feed</span>
-				</a>
-			</div>
+		<div class="footer-bar mono">
+			<span>&copy; {today.getFullYear()} Han Bo &middot; Code: MIT &middot; Notes: CC BY 4.0</span>
+			<span>32.1184°N, 118.9586°E &middot; Built with Astro</span>
 		</div>
 	</div>
 </footer>
 
 <style>
 	.site-footer {
-		margin-top: 5rem;
+		margin-top: 4.5rem;
 		border-top: 1px solid var(--rule);
 		background: var(--bg-subtle);
-		padding: 3rem 0 3.2rem;
+		padding: 3.5rem 0 2.2rem;
 	}
 	.footer-grid {
 		display: grid;
-		grid-template-columns: 1.4fr 1fr;
-		gap: 2.5rem;
+		grid-template-columns: 1.65fr 2.1fr;
+		gap: 3rem;
 		align-items: start;
 	}
 	.footer-brand {
 		display: flex;
 		align-items: center;
 		gap: 9px;
-		font-family: var(--font-serif);
-		font-size: 1.05rem;
-		color: var(--ink-primary);
-		margin-bottom: 0.65rem;
+		margin-bottom: 0.7rem;
 	}
 	.footer-dot {
-		width: 8px;
-		height: 8px;
+		width: 7px;
+		height: 7px;
 		border-radius: 50%;
 		background: var(--accent-pine);
 		box-shadow: 0 0 0 3px var(--accent-pine-soft);
 	}
-	.footer-desc {
-		font-size: 0.88rem;
-		color: var(--ink-muted);
-		max-width: 440px;
-		margin-bottom: 1.1rem;
-		line-height: 1.7;
+	.footer-code {
+		font-size: 0.9rem;
+		letter-spacing: 0.05em;
+		color: var(--ink-primary);
 	}
-	.footer-meta {
-		font-size: 0.74rem;
-		color: var(--ink-faint);
+	.footer-owner {
+		font-family: var(--font-serif);
+		font-size: 0.94rem;
+		color: var(--ink-muted);
+		padding-left: 8px;
+		border-left: 1px solid var(--rule-strong);
+	}
+	.footer-desc {
+		font-size: 0.87rem;
+		color: var(--ink-muted);
+		max-width: 42ch;
+		margin: 0;
+		line-height: 1.72;
 	}
 	.footer-links {
 		display: grid;
-		grid-template-columns: repeat(2, minmax(120px, 1fr));
-		gap: 1.5rem;
+		grid-template-columns: 0.85fr 1.25fr;
+		gap: 2rem;
 	}
 	.link-group {
 		display: flex;
 		flex-direction: column;
-		gap: 0.45rem;
+		gap: 0.5rem;
 	}
 	.group-label {
-		font-size: 0.7rem;
-		letter-spacing: 0.12em;
+		font-size: 0.67rem;
+		letter-spacing: 0.13em;
 		color: var(--ink-faint);
-		margin-bottom: 0.3rem;
+		margin-bottom: 0.25rem;
 	}
 	.link-group a {
-		font-size: 0.88rem;
+		font-size: 0.86rem;
 		color: var(--ink-muted);
 		text-decoration: none;
 	}
 	.link-group a:hover {
+		color: var(--accent-pine);
+	}
+	.footer-email-row {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+	.footer-copy {
+		appearance: none;
+		border: 1px solid var(--rule);
+		background: var(--bg-surface);
+		color: var(--ink-faint);
+		font-size: 0.65rem;
+		padding: 1px 6px;
+		border-radius: var(--radius-xs);
+		cursor: pointer;
+		transition: border-color 0.16s ease, color 0.16s ease;
+	}
+	.footer-copy:hover,
+	.footer-copy[data-copied='true'] {
+		border-color: var(--accent-pine);
 		color: var(--accent-pine);
 	}
 	.footer-action {
@@ -140,19 +192,47 @@ const today = new Date();
 		padding: 0;
 		text-align: left;
 		font-family: var(--font-sans);
-		font-size: 0.88rem;
+		font-size: 0.86rem;
 		color: var(--ink-muted);
 		cursor: pointer;
-		transition: color 0.18s ease;
+		transition: color 0.16s ease;
 	}
 	.footer-action:hover {
 		color: var(--accent-pine);
 	}
+	.footer-feeds {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 0.78rem;
+		color: var(--ink-faint);
+	}
+	.footer-bar {
+		margin-top: 2.6rem;
+		padding-top: 1.2rem;
+		border-top: 1px solid var(--rule);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px 18px;
+		font-size: 0.72rem;
+		color: var(--ink-faint);
+	}
 
-	@media (max-width: 760px) {
+	@media (max-width: 780px) {
 		.footer-grid {
 			grid-template-columns: 1fr;
 			gap: 2rem;
+		}
+		.footer-links {
+			grid-template-columns: 1fr 1fr;
+			gap: 1.5rem;
+		}
+	}
+	@media (max-width: 480px) {
+		.footer-links {
+			grid-template-columns: 1fr;
 		}
 	}
 </style>

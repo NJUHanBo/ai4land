@@ -1,109 +1,37 @@
----
-import { getCollection } from 'astro:content';
-import { KITS } from '../data/kits';
-import { formatIsoDate } from '../utils/posts';
-
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-const enPosts = await getCollection('blogEn');
-const enMap = new Map(enPosts.map((p) => [p.id, p]));
-
-const searchIndex = [
-	...posts.map((p) => {
-		const en = enMap.get(p.id);
-		return {
-			typeZh: '文章',
-			typeEn: 'Note',
-			titleZh: p.data.title,
-			titleEn: en?.data.title || p.data.title,
-			descZh: p.data.description,
-			descEn: en?.data.description || p.data.description,
-			metaZh: `${formatIsoDate(p.data.pubDate)}${p.data.category ? ' · ' + p.data.category : ''}`,
-			metaEn: `${formatIsoDate(p.data.pubDate)}${en?.data.category ? ' · ' + en.data.category : ''}`,
-			tags: `${(p.data.tags || []).join(' ')} ${(en?.data.tags || []).join(' ')}`,
-			href: `/blog/${p.id}/`,
-		};
-	}),
-	...KITS.map((k) => ({
-		typeZh: k.code,
-		typeEn: k.code,
-		titleZh: `${k.name} (${k.enName})`,
-		titleEn: `${k.enName} · ${k.name}`,
-		descZh: k.summary,
-		descEn: k.enSummary,
-		metaZh: k.stack,
-		metaEn: k.enStack,
-		tags: `${k.category} ${k.enCategory} ${k.repoPath}`,
-		href: '/tools',
-	})),
-	{
-		typeZh: '页面',
-		typeEn: 'Page',
-		titleZh: '全部文章目录',
-		titleEn: 'Writing Archive',
-		descZh: '按主题筛选地球科学、制图规范与 AI 科研工作流文章',
-		descEn: 'Filter notes on Earth science methods, cartography, and AI workflows',
-		metaZh: '/blog',
-		metaEn: '/blog',
-		tags: 'blog articles writing 目录',
-		href: '/blog',
-	},
-	{
-		typeZh: '页面',
-		typeEn: 'Page',
-		titleZh: '开源工具与科研模板',
-		titleEn: 'Open-Source Kits & Templates',
-		descZh: '可直接放进研究项目的轻量脚本与核查清单',
-		descEn: 'Zero-bloat Python/R verification scripts and cartography checklists',
-		metaZh: '/tools',
-		metaEn: '/tools',
-		tags: 'tools scripts github kits',
-		href: '/tools',
-	},
-	{
-		typeZh: '页面',
-		typeEn: 'Page',
-		titleZh: '关于韩博 · About Han Bo',
-		titleEn: 'About Han Bo',
-		descZh: '南京大学地理与海洋科学学院，研究方向与站点定位',
-		descEn: 'School of Geography and Ocean Science, Nanjing University',
-		metaZh: '/about',
-		metaEn: '/about',
-		tags: 'about profile njuhanbo cambridge',
-		href: '/about',
-	},
-];
----
-
-<div id="cmd-palette" class="cmd-backdrop" hidden role="dialog" aria-modal="true" aria-label="站内检索 / Search">
+<div
+	id="cmd-palette"
+	class="cmd-backdrop"
+	hidden
+	aria-hidden="true"
+	role="dialog"
+	aria-modal="true"
+	aria-label="站内检索与快捷命令 / Search & Commands"
+>
 	<div class="cmd-panel">
 		<div class="cmd-input-row">
-			<svg class="cmd-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+			<svg class="cmd-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 				<circle cx="11" cy="11" r="7" />
 				<path d="m20 20-3.5-3.5" />
 			</svg>
 			<input
 				id="cmd-input"
 				type="text"
-				placeholder="检索文章、开源工具、关键词（如：守恒、找茬器、frykit）..."
-				data-placeholder-zh="检索文章、开源工具、关键词（如：守恒、找茬器、frykit）..."
-				data-placeholder-en="Search notes, open-source kits, keywords (e.g. conservation, stress, frykit)..."
+				placeholder="检索文章、工具或快捷命令（如：守恒、地图、深色）..."
+				data-placeholder-zh="检索文章、工具或快捷命令（如：守恒、地图、深色）..."
+				data-placeholder-en="Search notes, kits, or quick actions (e.g. stress, map, dark)..."
 				autocomplete="off"
 				spellcheck="false"
 			/>
-			<kbd class="cmd-esc">ESC</kbd>
+			<button type="button" class="cmd-esc" data-close-cmd aria-label="关闭检索 / Close">ESC</button>
 		</div>
 		<ul id="cmd-results" class="cmd-list" role="listbox"></ul>
 		<div class="cmd-footer">
 			<span><kbd>↑</kbd><kbd>↓</kbd> <span data-i18n-lang="zh">选择</span><span data-i18n-lang="en">Navigate</span></span>
-			<span><kbd>↵</kbd> <span data-i18n-lang="zh">打开</span><span data-i18n-lang="en">Open</span></span>
+			<span><kbd>↵</kbd> <span data-i18n-lang="zh">执行</span><span data-i18n-lang="en">Open</span></span>
 			<span class="mono" id="cmd-count"></span>
 		</div>
 	</div>
 </div>
-
-<script id="cmd-index-data" type="application/json" set:html={JSON.stringify(searchIndex)} />
 
 <style>
 	.cmd-backdrop {
@@ -113,10 +41,15 @@ const searchIndex = [
 		display: flex;
 		align-items: flex-start;
 		justify-content: center;
-		padding: min(14vh, 110px) 16px 24px;
-		background: rgba(14, 20, 24, 0.48);
+		padding: min(14vh, 108px) 16px 24px;
+		background: rgba(14, 17, 19, 0.46);
 		backdrop-filter: blur(6px);
 		-webkit-backdrop-filter: blur(6px);
+		opacity: 0;
+		transition: opacity 0.18s ease;
+	}
+	.cmd-backdrop.is-open {
+		opacity: 1;
 	}
 	.cmd-backdrop[hidden] {
 		display: none;
@@ -127,14 +60,21 @@ const searchIndex = [
 		background: var(--bg-surface);
 		border: 1px solid var(--rule-strong);
 		border-radius: var(--radius-md);
-		box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+		box-shadow:
+			0 20px 50px rgba(0, 0, 0, 0.18),
+			0 2px 10px rgba(0, 0, 0, 0.08);
 		overflow: hidden;
+		transform: translateY(-6px) scale(0.985);
+		transition: transform 0.18s var(--ease-out-expo);
+	}
+	.cmd-backdrop.is-open .cmd-panel {
+		transform: none;
 	}
 	.cmd-input-row {
 		display: flex;
 		align-items: center;
 		gap: 10px;
-		padding: 13px 16px;
+		padding: 12px 15px;
 		border-bottom: 1px solid var(--rule);
 	}
 	.cmd-icon {
@@ -143,44 +83,68 @@ const searchIndex = [
 	}
 	#cmd-input {
 		flex: 1;
+		min-width: 0;
 		border: none;
 		outline: none;
 		background: transparent;
 		color: var(--ink-primary);
 		font-family: var(--font-sans);
-		font-size: 0.96rem;
+		font-size: 0.94rem;
 	}
 	#cmd-input::placeholder {
 		color: var(--ink-faint);
 	}
 	.cmd-esc,
 	.cmd-footer kbd {
+		appearance: none;
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
-		padding: 2px 6px;
+		font-size: 0.67rem;
+		padding: 2px 7px;
 		border: 1px solid var(--rule);
 		border-radius: var(--radius-xs);
 		background: var(--bg-paper);
 		color: var(--ink-muted);
 	}
+	.cmd-esc {
+		cursor: pointer;
+		min-height: 28px;
+	}
+	.cmd-esc:hover {
+		border-color: var(--accent-pine);
+		color: var(--accent-pine);
+	}
 	.cmd-list {
 		list-style: none;
 		margin: 0;
 		padding: 6px;
-		max-height: 360px;
+		max-height: min(52vh, 380px);
 		overflow-y: auto;
+	}
+	.cmd-list :global(.cmd-group-label) {
+		padding: 8px 10px 4px;
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--ink-faint);
 	}
 	.cmd-list :global(.cmd-item) {
 		display: block;
-		padding: 10px 12px;
+		width: 100%;
+		text-align: left;
+		appearance: none;
+		border: none;
+		background: transparent;
+		font-family: inherit;
+		padding: 9px 11px;
 		border-radius: var(--radius-sm);
 		text-decoration: none;
 		color: inherit;
+		cursor: pointer;
 		border-left: 2px solid transparent;
 		transition: background-color 0.12s ease, border-color 0.12s ease;
 	}
-	.cmd-list :global(.cmd-item[data-active='true']),
-	.cmd-list :global(.cmd-item:hover) {
+	.cmd-list :global(.cmd-item[data-active='true']) {
 		background: var(--accent-pine-soft);
 		border-left-color: var(--accent-pine);
 	}
@@ -189,16 +153,16 @@ const searchIndex = [
 		align-items: center;
 		justify-content: space-between;
 		gap: 8px;
-		margin-bottom: 3px;
+		margin-bottom: 2px;
 	}
 	.cmd-list :global(.cmd-item-title) {
 		font-weight: 600;
-		font-size: 0.92rem;
+		font-size: 0.9rem;
 		color: var(--ink-primary);
 	}
 	.cmd-list :global(.cmd-item-badge) {
 		font-family: var(--font-mono);
-		font-size: 0.68rem;
+		font-size: 0.66rem;
 		padding: 1px 6px;
 		border: 1px solid var(--rule);
 		border-radius: var(--radius-xs);
@@ -206,18 +170,24 @@ const searchIndex = [
 		flex-shrink: 0;
 	}
 	.cmd-list :global(.cmd-item-desc) {
-		font-size: 0.8rem;
+		font-size: 0.79rem;
 		color: var(--ink-muted);
 		display: -webkit-box;
 		-webkit-line-clamp: 1;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}
+	.cmd-list :global(mark) {
+		background: var(--accent-terra-soft);
+		color: var(--ink-primary);
+		padding: 0 2px;
+		border-radius: 2px;
+	}
 	.cmd-list :global(.cmd-empty) {
 		padding: 28px 16px;
 		text-align: center;
 		color: var(--ink-muted);
-		font-size: 0.9rem;
+		font-size: 0.88rem;
 	}
 	.cmd-footer {
 		display: flex;
@@ -226,7 +196,7 @@ const searchIndex = [
 		padding: 8px 14px;
 		border-top: 1px solid var(--rule);
 		background: var(--bg-paper);
-		font-size: 0.74rem;
+		font-size: 0.73rem;
 		color: var(--ink-muted);
 	}
 	.cmd-footer .mono {
@@ -235,7 +205,9 @@ const searchIndex = [
 </style>
 
 <script>
-	interface BilingualEntry {
+	interface SearchEntry {
+		group: 'note' | 'kit' | 'page' | 'action';
+		hasEn?: boolean;
 		typeZh: string;
 		typeEn: string;
 		titleZh: string;
@@ -245,7 +217,99 @@ const searchIndex = [
 		metaZh: string;
 		metaEn: string;
 		tags: string;
-		href: string;
+		href?: string;
+		action?: 'toggle-theme' | 'toggle-lang' | 'open-subscribe' | 'download-cv';
+	}
+
+	const QUICK_ACTIONS: SearchEntry[] = [
+		{
+			group: 'action',
+			typeZh: '快捷',
+			typeEn: 'Action',
+			titleZh: '切换深色 / 浅色模式',
+			titleEn: 'Toggle dark / light theme',
+			descZh: '立即切换页面外观配色',
+			descEn: 'Switch between light paper and dark studio theme',
+			metaZh: 'THEME',
+			metaEn: 'THEME',
+			tags: 'theme dark light 深色 浅色 主题 夜间',
+			action: 'toggle-theme',
+		},
+		{
+			group: 'action',
+			typeZh: '快捷',
+			typeEn: 'Action',
+			titleZh: '切换中文 / English',
+			titleEn: 'Switch Chinese / English',
+			descZh: '在中文与英文界面之间切换',
+			descEn: 'Switch interface language between 中文 and English',
+			metaZh: 'LANG',
+			metaEn: 'LANG',
+			tags: 'lang language chinese english 中文 英文 语言',
+			action: 'toggle-lang',
+		},
+		{
+			group: 'action',
+			typeZh: '快捷',
+			typeEn: 'Action',
+			titleZh: '订阅邮件周报',
+			titleEn: 'Subscribe to weekly digest',
+			descZh: '每周更新，随时一键退订',
+			descEn: 'Weekly digest, one-click unsubscribe',
+			metaZh: 'DIGEST',
+			metaEn: 'DIGEST',
+			tags: 'subscribe newsletter email digest 订阅 周报 邮件',
+			action: 'open-subscribe',
+		},
+		{
+			group: 'action',
+			typeZh: '快捷',
+			typeEn: 'Action',
+			titleZh: '下载完整学术简历 (PDF)',
+			titleEn: 'Download full CV (PDF)',
+			descZh: '在新标签页打开 Bo_Han_CV.pdf',
+			descEn: 'Open Bo_Han_CV.pdf in a new tab',
+			metaZh: 'CV',
+			metaEn: 'CV',
+			tags: 'cv resume pdf 简历 履历',
+			action: 'download-cv',
+		},
+	];
+
+	let cachedRemoteIndex: SearchEntry[] | null = null;
+	let loadingPromise: Promise<SearchEntry[]> | null = null;
+
+	function loadRemoteIndex(): Promise<SearchEntry[]> {
+		if (cachedRemoteIndex) return Promise.resolve(cachedRemoteIndex);
+		if (!loadingPromise) {
+			loadingPromise = fetch('/search-index.json', { headers: { accept: 'application/json' } })
+				.then((r) => (r.ok ? r.json() : []))
+				.then((arr) => {
+					cachedRemoteIndex = Array.isArray(arr) ? arr : [];
+					return cachedRemoteIndex;
+				})
+				.catch(() => []);
+		}
+		return loadingPromise;
+	}
+
+	function escapeHtml(str: string): string {
+		return str
+			.replace(/&/g, '&amp;')
+			.replace(/</g, '&lt;')
+			.replace(/>/g, '&gt;')
+			.replace(/"/g, '&quot;');
+	}
+
+	function highlight(text: string, tokens: string[]): string {
+		const safe = escapeHtml(text);
+		if (!tokens.length) return safe;
+		const pattern = tokens
+			.filter((t) => t.length > 0)
+			.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+			.join('|');
+		if (!pattern) return safe;
+		return safe.replace(new RegExp(`(${pattern})`, 'gi'), '<mark>$1</mark>');
 	}
 
 	function initCommandPalette() {
@@ -253,91 +317,199 @@ const searchIndex = [
 		const input = document.getElementById('cmd-input') as HTMLInputElement | null;
 		const list = document.getElementById('cmd-results');
 		const countEl = document.getElementById('cmd-count');
-		const dataEl = document.getElementById('cmd-index-data');
-		if (!backdrop || !input || !list || !dataEl) return;
+		if (!backdrop || !input || !list) return;
 		if (backdrop.dataset.bound === '1') return;
 		backdrop.dataset.bound = '1';
 
-		let items: BilingualEntry[] = [];
-		try {
-			items = JSON.parse(dataEl.textContent || '[]');
-		} catch {
-			items = [];
-		}
-
-		let filtered = items;
+		let items: SearchEntry[] = [...QUICK_ACTIONS];
+		let filtered: SearchEntry[] = [];
 		let activeIdx = 0;
+		let currentTokens: string[] = [];
+		let lastTrigger: HTMLElement | null = null;
+		let closeTimer: number | null = null;
 
 		const isEn = () => document.documentElement.getAttribute('data-lang') === 'en';
 
-		function render() {
-			if (!list) return;
+		const GROUP_LABELS: Record<SearchEntry['group'], { zh: string; en: string }> = {
+			note: { zh: '研究笔记', en: 'Notes' },
+			kit: { zh: '开源工具', en: 'Open-Source Kits' },
+			page: { zh: '站内页面', en: 'Pages' },
+			action: { zh: '快捷命令', en: 'Quick Actions' },
+		};
+
+		function updateActiveIndex(nextIdx: number, scrollIntoView = true) {
+			const nodes = list!.querySelectorAll<HTMLElement>('.cmd-item');
+			if (!nodes.length) return;
+			activeIdx = Math.max(0, Math.min(nextIdx, nodes.length - 1));
+			nodes.forEach((node, idx) => {
+				const active = idx === activeIdx;
+				node.dataset.active = active ? 'true' : 'false';
+				node.setAttribute('aria-selected', String(active));
+			});
+			if (scrollIntoView) {
+				nodes[activeIdx]?.scrollIntoView({ block: 'nearest' });
+			}
+		}
+
+		function renderList() {
 			const en = isEn();
 			if (filtered.length === 0) {
-				list.innerHTML = `<li class="cmd-empty">${en ? 'No matching items found.' : '未找到匹配内容，换个关键词试试。'}</li>`;
+				list!.innerHTML = `<li class="cmd-empty">${en ? 'No matching items found.' : '未找到匹配内容，换个关键词试试。'}</li>`;
 				if (countEl) countEl.textContent = en ? '0 results' : '0 条结果';
 				return;
 			}
 			activeIdx = Math.max(0, Math.min(activeIdx, filtered.length - 1));
-			list.innerHTML = filtered
-				.map((it, idx) => {
-					const title = en ? it.titleEn : it.titleZh;
-					const type = en ? it.typeEn : it.typeZh;
-					const meta = en ? it.metaEn : it.metaZh;
-					const desc = en ? it.descEn : it.descZh;
-					return `
-				<li>
-					<a class="cmd-item" href="${it.href}" data-active="${idx === activeIdx}">
-						<div class="cmd-item-top">
-							<span class="cmd-item-title">${title}</span>
-							<span class="cmd-item-badge">${type}</span>
-						</div>
-						<div class="cmd-item-desc">${meta} · ${desc}</div>
-					</a>
-				</li>`;
-				})
-				.join('');
+
+			let lastGroup = '';
+			const htmlParts: string[] = [];
+			filtered.forEach((it, idx) => {
+				if (it.group !== lastGroup) {
+					lastGroup = it.group;
+					const gl = GROUP_LABELS[it.group];
+					htmlParts.push(`<li class="cmd-group-label" role="presentation">${en ? gl.en : gl.zh}</li>`);
+				}
+				const title = highlight(en ? it.titleEn : it.titleZh, currentTokens);
+				const type = escapeHtml(en ? it.typeEn : it.typeZh);
+				const meta = escapeHtml(en ? it.metaEn : it.metaZh);
+				const desc = highlight(en ? it.descEn : it.descZh, currentTokens);
+				const activeAttr = idx === activeIdx ? 'true' : 'false';
+
+				if (it.href) {
+					htmlParts.push(`
+					<li role="option" aria-selected="${activeAttr}">
+						<a class="cmd-item" href="${escapeHtml(it.href)}" data-idx="${idx}" data-active="${activeAttr}">
+							<div class="cmd-item-top">
+								<span class="cmd-item-title">${title}</span>
+								<span class="cmd-item-badge">${type}</span>
+							</div>
+							<div class="cmd-item-desc">${meta} · ${desc}</div>
+						</a>
+					</li>`);
+				} else {
+					htmlParts.push(`
+					<li role="option" aria-selected="${activeAttr}">
+						<button type="button" class="cmd-item" data-idx="${idx}" data-action="${it.action}" data-active="${activeAttr}">
+							<div class="cmd-item-top">
+								<span class="cmd-item-title">${title}</span>
+								<span class="cmd-item-badge">${type}</span>
+							</div>
+							<div class="cmd-item-desc">${meta} · ${desc}</div>
+						</button>
+					</li>`);
+				}
+			});
+
+			list!.innerHTML = htmlParts.join('');
 			if (countEl) countEl.textContent = en ? `${filtered.length} items` : `${filtered.length} 条索引`;
 		}
 
-		function openPalette() {
-			backdrop!.hidden = false;
-			input!.value = '';
-			filtered = items;
-			activeIdx = 0;
-			render();
-			requestAnimationFrame(() => input!.focus());
-		}
-
-		function closePalette() {
-			backdrop!.hidden = true;
-		}
-
-		document.querySelectorAll('[data-open-cmd]').forEach((btn) => {
-			btn.addEventListener('click', openPalette);
-		});
-
-		backdrop.addEventListener('click', (e) => {
-			if (e.target === backdrop) closePalette();
-		});
-
-		input.addEventListener('input', () => {
-			const q = input.value.trim().toLowerCase();
+		function applyQuery() {
+			const q = input!.value.trim().toLowerCase();
 			if (!q) {
+				currentTokens = [];
 				filtered = items;
 			} else {
-				const tokens = q.split(/\s+/);
+				currentTokens = q.split(/\s+/).filter(Boolean);
 				filtered = items.filter((it) => {
 					const hay = `${it.typeZh} ${it.typeEn} ${it.titleZh} ${it.titleEn} ${it.descZh} ${it.descEn} ${it.metaZh} ${it.metaEn} ${it.tags}`.toLowerCase();
-					return tokens.every((tk) => hay.includes(tk));
+					return currentTokens.every((tk) => hay.includes(tk));
 				});
 			}
 			activeIdx = 0;
-			render();
+			renderList();
+		}
+
+		function runAction(actionName: string) {
+			closePalette(false);
+			if (actionName === 'toggle-theme') {
+				(window as any).__hanboToggleTheme?.();
+			} else if (actionName === 'toggle-lang') {
+				const cur = document.documentElement.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
+				(window as any).__hanboSetLang?.(cur === 'en' ? 'zh' : 'en');
+			} else if (actionName === 'open-subscribe') {
+				const btn = document.querySelector<HTMLElement>('[data-open-subscribe]');
+				btn?.click();
+			} else if (actionName === 'download-cv') {
+				window.open('/Bo_Han_CV.pdf', '_blank', 'noopener,noreferrer');
+			}
+		}
+
+		async function openPalette() {
+			if (closeTimer) {
+				clearTimeout(closeTimer);
+				closeTimer = null;
+			}
+			lastTrigger = document.activeElement as HTMLElement | null;
+			backdrop!.hidden = false;
+			backdrop!.setAttribute('aria-hidden', 'false');
+			document.documentElement.classList.add('is-modal-open');
+			requestAnimationFrame(() => backdrop!.classList.add('is-open'));
+
+			input!.value = '';
+			if (!cachedRemoteIndex) {
+				list!.innerHTML = `<li class="cmd-empty">${isEn() ? 'Loading index…' : '正在加载索引…'}</li>`;
+				const remote = await loadRemoteIndex();
+				items = [...remote, ...QUICK_ACTIONS];
+			} else {
+				items = [...cachedRemoteIndex, ...QUICK_ACTIONS];
+			}
+			applyQuery();
+			requestAnimationFrame(() => input!.focus());
+		}
+
+		function closePalette(restoreFocus = true) {
+			if (backdrop!.hidden) return;
+			backdrop!.classList.remove('is-open');
+			backdrop!.setAttribute('aria-hidden', 'true');
+			document.documentElement.classList.remove('is-modal-open');
+			closeTimer = window.setTimeout(() => {
+				backdrop!.hidden = true;
+				if (restoreFocus && lastTrigger && typeof lastTrigger.focus === 'function') {
+					lastTrigger.focus();
+				}
+			}, 170);
+		}
+
+		document.querySelectorAll('[data-open-cmd]').forEach((btn) => {
+			if ((btn as HTMLElement).dataset.cmdOpenBound === '1') return;
+			(btn as HTMLElement).dataset.cmdOpenBound = '1';
+			btn.addEventListener('click', openPalette);
 		});
 
+		document.querySelectorAll('[data-close-cmd]').forEach((btn) => {
+			btn.addEventListener('click', () => closePalette(true));
+		});
+
+		backdrop.addEventListener('click', (e) => {
+			if (e.target === backdrop) closePalette(true);
+		});
+
+		// 鼠标悬停同步键盘选中索引
+		list.addEventListener('pointermove', (e) => {
+			const item = (e.target as HTMLElement | null)?.closest<HTMLElement>('.cmd-item');
+			if (!item) return;
+			const idx = Number(item.dataset.idx);
+			if (!Number.isNaN(idx) && idx !== activeIdx) {
+				updateActiveIndex(idx, false);
+			}
+		});
+
+		list.addEventListener('click', (e) => {
+			const item = (e.target as HTMLElement | null)?.closest<HTMLElement>('.cmd-item');
+			if (!item) return;
+			const actionName = item.dataset.action;
+			if (actionName) {
+				e.preventDefault();
+				runAction(actionName);
+			} else {
+				closePalette(false);
+			}
+		});
+
+		input.addEventListener('input', applyQuery);
+
 		const onLangChange = () => {
-			if (!backdrop.hidden) render();
+			if (!backdrop.hidden) renderList();
 		};
 		window.addEventListener('hanbo:lang-change', onLangChange);
 
@@ -345,30 +517,44 @@ const searchIndex = [
 			if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
 				e.preventDefault();
 				if (backdrop.hidden) openPalette();
-				else closePalette();
+				else closePalette(true);
 				return;
 			}
 			if (backdrop.hidden) return;
 			if (e.key === 'Escape') {
 				e.preventDefault();
-				closePalette();
+				closePalette(true);
 			} else if (e.key === 'ArrowDown') {
 				e.preventDefault();
-				if (filtered.length > 0) {
-					activeIdx = (activeIdx + 1) % filtered.length;
-					render();
-				}
+				if (filtered.length > 0) updateActiveIndex((activeIdx + 1) % filtered.length, true);
 			} else if (e.key === 'ArrowUp') {
 				e.preventDefault();
-				if (filtered.length > 0) {
-					activeIdx = (activeIdx - 1 + filtered.length) % filtered.length;
-					render();
-				}
+				if (filtered.length > 0) updateActiveIndex((activeIdx - 1 + filtered.length) % filtered.length, true);
 			} else if (e.key === 'Enter') {
-				const target = filtered[activeIdx];
-				if (target) {
-					closePalette();
-					window.location.href = target.href;
+				const activeNode = list!.querySelector<HTMLElement>('.cmd-item[data-active="true"]');
+				if (activeNode) {
+					e.preventDefault();
+					const actionName = activeNode.dataset.action;
+					if (actionName) {
+						runAction(actionName);
+					} else {
+						closePalette(false);
+						activeNode.click();
+					}
+				}
+			} else if (e.key === 'Tab') {
+				// 焦点陷阱：留在输入框与关闭按钮之间
+				const focusables = backdrop.querySelectorAll<HTMLElement>('input, button, a[href]');
+				if (focusables.length > 0) {
+					const first = focusables[0];
+					const last = focusables[focusables.length - 1];
+					if (e.shiftKey && document.activeElement === first) {
+						e.preventDefault();
+						last.focus();
+					} else if (!e.shiftKey && document.activeElement === last) {
+						e.preventDefault();
+						first.focus();
+					}
 				}
 			}
 		};
@@ -379,6 +565,7 @@ const searchIndex = [
 			() => {
 				window.removeEventListener('keydown', onKeyDown);
 				window.removeEventListener('hanbo:lang-change', onLangChange);
+				document.documentElement.classList.remove('is-modal-open');
 			},
 			{ once: true },
 		);

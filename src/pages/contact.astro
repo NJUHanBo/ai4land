@@ -16,7 +16,7 @@ import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../
 	</head>
 	<body>
 		<Header />
-		<main class="container contact-shell">
+		<main id="main-content" class="container contact-shell">
 			<header class="page-head">
 				<span class="eyebrow">CONTACT &amp; GUESTBOOK // AI FOR LAND</span>
 				<h1 data-i18n-lang="zh">留言与联系</h1>
@@ -59,8 +59,16 @@ import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../
 										class="copy-btn mono"
 										data-copy-text={EMAIL_NJU}
 									>
-										<span data-i18n-lang="zh">复制</span>
-										<span data-i18n-lang="en">Copy</span>
+										<span class="copy-stack">
+											<span class="copy-state-idle">
+												<span data-i18n-lang="zh">复制</span>
+												<span data-i18n-lang="en">Copy</span>
+											</span>
+											<span class="copy-state-done" aria-hidden="true">
+												<span data-i18n-lang="zh">已复制 ✓</span>
+												<span data-i18n-lang="en">Copied ✓</span>
+											</span>
+										</span>
 									</button>
 								</div>
 							</div>
@@ -77,8 +85,16 @@ import { EMAIL_CAM, EMAIL_NJU, GITHUB_URL, SITE_TITLE, SITE_TITLE_EN } from '../
 										class="copy-btn mono"
 										data-copy-text={EMAIL_CAM}
 									>
-										<span data-i18n-lang="zh">复制</span>
-										<span data-i18n-lang="en">Copy</span>
+										<span class="copy-stack">
+											<span class="copy-state-idle">
+												<span data-i18n-lang="zh">复制</span>
+												<span data-i18n-lang="en">Copy</span>
+											</span>
+											<span class="copy-state-done" aria-hidden="true">
+												<span data-i18n-lang="zh">已复制 ✓</span>
+												<span data-i18n-lang="en">Copied ✓</span>
+											</span>
+										</span>
 									</button>
 								</div>
 							</div>

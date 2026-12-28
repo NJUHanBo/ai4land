@@ -2,7 +2,6 @@
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
-import FallbackImage from '../assets/blog-placeholder-1.jpg';
 import { SITE_TITLE } from '../consts';
 
 interface Props {
@@ -13,7 +12,8 @@ interface Props {
 }
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
-const { title, titleEn, description, image = FallbackImage } = Astro.props;
+const { title, titleEn, description, image } = Astro.props;
+const ogImageURL = new URL(image ? image.src : '/og-cover.png', Astro.site || Astro.url);
 ---
 
 <meta charset="utf-8" />
@@ -35,7 +35,7 @@ const { title, titleEn, description, image = FallbackImage } = Astro.props;
 />
 <meta name="generator" content={Astro.generator} />
 
-<!-- 字体：衬线标题 + 清爽正文 + 等宽数据 -->
+<!-- 字体：人文衬线标题 + 清爽无衬线正文 + 精密等宽数据 -->
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link
@@ -52,13 +52,13 @@ const { title, titleEn, description, image = FallbackImage } = Astro.props;
 <meta property="og:url" content={Astro.url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={new URL(image.src, Astro.url)} />
+<meta property="og:image" content={ogImageURL} />
 
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:url" content={Astro.url} />
 <meta property="twitter:title" content={title} />
 <meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={new URL(image.src, Astro.url)} />
+<meta property="twitter:image" content={ogImageURL} />
 
 <ClientRouter />
 
@@ -111,21 +111,13 @@ const { title, titleEn, description, image = FallbackImage } = Astro.props;
 			const geoHint = readGeoCookie();
 			const inZhRegion = geoHint ? geoHint === 'zh' : inChinaTz;
 
-			// 1. 浏览器首选语言就是中文 -> 直接显示中文（含海外中文访客）
 			if (langs[0] && langs[0].startsWith('zh')) return 'zh';
-
-			// 2. 位于大中华地区（优先 Cloudflare 边缘国家码，其次时区）且浏览器包含中文 -> 显示中文
 			if (inZhRegion && langs.some((l) => l.startsWith('zh'))) return 'zh';
-
-			// 3. 浏览器明确只设了非中文语言 -> 显示英文（含海外学者及在华外籍同行）
 			if (langs.length > 0) return 'en';
-
-			// 4. 浏览器未上报语言时，按边缘 IP 国家码或时区兜底
 			return inZhRegion ? 'zh' : 'en';
 		}
 
 		function resolveLang() {
-			// 优先级 1：URL 参数 ?lang=en|zh（便于直接分享英文或中文链接）
 			try {
 				const params = new URLSearchParams(window.location.search);
 				const q = (params.get('lang') || '').toLowerCase();
@@ -137,11 +129,9 @@ const { title, titleEn, description, image = FallbackImage } = Astro.props;
 				// ignore
 			}
 
-			// 优先级 2：用户在顶栏手动切换后的持久化偏好
 			const stored = localStorage.getItem('hanbo-lang');
 			if (stored === 'en' || stored === 'zh') return stored;
 
-			// 优先级 3：同次浏览会话里由 URL 参数带入的语言
 			try {
 				const sess = sessionStorage.getItem('hanbo-lang-session');
 				if (sess === 'en' || sess === 'zh') return sess;
@@ -149,7 +139,6 @@ const { title, titleEn, description, image = FallbackImage } = Astro.props;
 				// ignore
 			}
 
-			// 优先级 4：根据访客浏览器语言与时区自动判断
 			return detectOriginLang();
 		}
 
@@ -158,6 +147,22 @@ const { title, titleEn, description, image = FallbackImage } = Astro.props;
 			if (!t) return;
 			const nextTitle = lang === 'en' ? t.getAttribute('data-title-en') : t.getAttribute('data-title-zh');
 			if (nextTitle) document.title = nextTitle;
+		}
+
+		function syncThemeButtonLabel(theme, lang) {
+			const btn = document.getElementById('theme-toggle');
+			if (!btn) return;
+			const isDark = theme === 'dark';
+			const label =
+				lang === 'en'
+					? isDark
+						? 'Switch to light mode'
+						: 'Switch to dark mode'
+					: isDark
+						? '切换到浅色模式'
+						: '切换到深色模式';
+			btn.setAttribute('aria-label', label);
+			btn.setAttribute('title', label);
 		}
 
 		function syncLangControls(lang) {
@@ -170,6 +175,7 @@ const { title, titleEn, description, image = FallbackImage } = Astro.props;
 				const ph = lang === 'en' ? el.getAttribute('data-placeholder-en') : el.getAttribute('data-placeholder-zh');
 				if (ph) el.setAttribute('placeholder', ph);
 			});
+			syncThemeButtonLabel(document.documentElement.getAttribute('data-theme') || 'light', lang);
 		}
 
 		function applyLang(lang, dispatchEvent) {
@@ -184,19 +190,38 @@ const { title, titleEn, description, image = FallbackImage } = Astro.props;
 		}
 
 		function applyTheme(theme) {
-			document.documentElement.setAttribute('data-theme', theme);
+			const normalized = theme === 'dark' ? 'dark' : 'light';
+			document.documentElement.setAttribute('data-theme', normalized);
+			syncThemeButtonLabel(normalized, document.documentElement.getAttribute('data-lang') || 'zh');
 		}
 
-		// 暴露给导航栏切换按钮调用
 		window.__hanboSetLang = function (lang) {
 			const normalized = lang === 'en' ? 'en' : 'zh';
 			localStorage.setItem('hanbo-lang', normalized);
 			try {
 				sessionStorage.removeItem('hanbo-lang-session');
+				const url = new URL(window.location.href);
+				if (url.searchParams.has('lang')) {
+					url.searchParams.set('lang', normalized);
+					window.history.replaceState({}, '', url.toString());
+				}
 			} catch {
 				// ignore
 			}
 			applyLang(normalized, true);
+		};
+
+		window.__hanboToggleTheme = function () {
+			const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+			const next = current === 'dark' ? 'light' : 'dark';
+			document.documentElement.classList.add('is-theme-switching');
+			localStorage.setItem('hanbo-theme', next);
+			applyTheme(next);
+			requestAnimationFrame(() => {
+				requestAnimationFrame(() => {
+					document.documentElement.classList.remove('is-theme-switching');
+				});
+			});
 		};
 
 		applyTheme(resolveTheme());
@@ -207,13 +232,17 @@ const { title, titleEn, description, image = FallbackImage } = Astro.props;
 			applyLang(resolveLang(), false);
 		});
 
+		const copyTimers = new WeakMap();
+
 		function initEnhancements() {
 			applyLang(resolveLang(), false);
 
-			// 1. 滚动渐显
+			// 1. 克制的滚动渐显（返回已浏览页面时直接呈现）
 			const revealEls = document.querySelectorAll('.reveal');
 			if (revealEls.length > 0) {
-				if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+				const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+				const isBackNav = navEntry && navEntry.type === 'back_forward';
+				if (isBackNav || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
 					revealEls.forEach((el) => el.classList.add('is-visible'));
 				} else {
 					const io = new IntersectionObserver(
@@ -225,39 +254,45 @@ const { title, titleEn, description, image = FallbackImage } = Astro.props;
 								}
 							});
 						},
-						{ threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
+						{ threshold: 0.06, rootMargin: '0px 0px -16px 0px' },
 					);
 					revealEls.forEach((el) => io.observe(el));
 				}
 			}
 
-			// 2. 仪器卡片光标追踪微光
-			document.querySelectorAll('.spec-card').forEach((card) => {
-				if (card.dataset.spotlightBound) return;
-				card.dataset.spotlightBound = '1';
-				card.addEventListener('pointermove', (e) => {
-					const rect = card.getBoundingClientRect();
-					card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-					card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-				});
-			});
-
-			// 3. 通用一键复制按钮（双语反馈）
+			// 2. 修复后的防抖通用复制按钮（不再破坏 innerHTML 或受中英切换影响）
 			document.querySelectorAll('[data-copy-text]').forEach((btn) => {
-				if (btn.dataset.copyBound) return;
+				if (btn.dataset.copyBound === '1') return;
 				btn.dataset.copyBound = '1';
 				btn.addEventListener('click', async () => {
 					const text = btn.getAttribute('data-copy-text') || '';
 					try {
 						await navigator.clipboard.writeText(text);
-						const origHtml = btn.innerHTML;
-						const isEn = document.documentElement.getAttribute('data-lang') === 'en';
-						btn.setAttribute('data-copied', 'true');
-						btn.textContent = isEn ? 'Copied' : '已复制';
-						setTimeout(() => {
-							btn.removeAttribute('data-copied');
-							btn.innerHTML = origHtml;
-						}, 1600);
+						const prevTimer = copyTimers.get(btn);
+						if (prevTimer) clearTimeout(prevTimer);
+
+						// 对含 .copy-stack 的无抖动按钮只切属性；对旧版简单按钮做安全兜底
+						if (btn.querySelector('.copy-stack')) {
+							btn.setAttribute('data-copied', 'true');
+							const t = setTimeout(() => {
+								btn.removeAttribute('data-copied');
+							}, 1600);
+							copyTimers.set(btn, t);
+						} else {
+							if (!btn.dataset.origHtml) {
+								btn.dataset.origHtml = btn.innerHTML;
+							}
+							const isEn = document.documentElement.getAttribute('data-lang') === 'en';
+							btn.setAttribute('data-copied', 'true');
+							btn.textContent = isEn ? 'Copied ✓' : '已复制 ✓';
+							const t = setTimeout(() => {
+								btn.removeAttribute('data-copied');
+								if (btn.dataset.origHtml) {
+									btn.innerHTML = btn.dataset.origHtml;
+								}
+							}, 1600);
+							copyTimers.set(btn, t);
+						}
 					} catch {
 						// ignore
 					}

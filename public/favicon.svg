@@ -1,8 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="12" fill="#F8F7F4"/>
-  <rect x="1" y="1" width="62" height="62" rx="11" stroke="#D6D3CB" stroke-width="2"/>
-  <path d="M13 38C11 25 21 13 35 13C48 13 54 23 52 35C50 47 39 53 27 51C18 49.5 14.5 45 13 38Z" stroke="#1B5E4A" stroke-width="2.2" stroke-opacity="0.45"/>
-  <path d="M20 36C19 27 25.5 20 35 20C43.5 20 47 26.5 45.5 34.5C44 42.5 36.5 46 29 44.5C23 43.3 20.8 40.5 20 36Z" stroke="#1B5E4A" stroke-width="2.2" stroke-opacity="0.78"/>
-  <path d="M27.5 34.5C27 29.8 30.2 26.5 34.8 26.5C39 26.5 41 29.6 40 33.8C39.2 37.6 35.5 39.5 31.8 38.8C29 38.3 27.8 36.8 27.5 34.5Z" stroke="#1B5E4A" stroke-width="2.3"/>
-  <circle cx="34.2" cy="32.6" r="2.6" fill="#B4532A"/>
+  <style>
+    .bg { fill: #F7F6F2; }
+    .bd { stroke: #D6D3CB; }
+    .ln { stroke: #1B5E4A; }
+    .pt { fill: #B4532A; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0E1113; }
+      .bd { stroke: #2A343B; }
+      .ln { stroke: #4CB899; }
+      .pt { fill: #E27E51; }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="8"/>
+  <rect class="bd" x="1" y="1" width="62" height="62" rx="7" stroke-width="2"/>
+  <path class="ln" d="M13 38C11 25 21 13 35 13C48 13 54 23 52 35C50 47 39 53 27 51C18 49.5 14.5 45 13 38Z" stroke-width="2.2" stroke-opacity="0.42"/>
+  <path class="ln" d="M20 36C19 27 25.5 20 35 20C43.5 20 47 26.5 45.5 34.5C44 42.5 36.5 46 29 44.5C23 43.3 20.8 40.5 20 36Z" stroke-width="2.2" stroke-opacity="0.76"/>
+  <path class="ln" d="M27.5 34.5C27 29.8 30.2 26.5 34.8 26.5C39 26.5 41 29.6 40 33.8C39.2 37.6 35.5 39.5 31.8 38.8C29 38.3 27.8 36.8 27.5 34.5Z" stroke-width="2.3"/>
+  <circle class="pt" cx="34.2" cy="32.6" r="2.8"/>
 </svg>

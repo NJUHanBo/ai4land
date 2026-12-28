@@ -136,8 +136,22 @@ const coAuthorPubs = [
 	</head>
 	<body>
 		<Header />
-		<main class="container about-shell">
-			<div class="about-grid">
+		<main id="main-content" class="container about-shell">
+			<nav class="about-anchors mono" aria-label="页内跳转 / Section jump">
+				<a href="#intro">
+					<span data-i18n-lang="zh">01 / 简介</span>
+					<span data-i18n-lang="en">01 / Overview</span>
+				</a>
+				<a href="#cv">
+					<span data-i18n-lang="zh">02 / 学术简历 CV</span>
+					<span data-i18n-lang="en">02 / Academic CV</span>
+				</a>
+				<a href="/Bo_Han_CV.pdf" target="_blank" rel="noopener noreferrer">
+					<span data-i18n-lang="zh">03 / 下载 PDF ↗</span>
+					<span data-i18n-lang="en">03 / Download PDF ↗</span>
+				</a>
+			</nav>
+			<div id="intro" class="about-grid">
 				<aside class="dossier-rail">
 					<div class="dossier-card spec-card">
 						<span class="eyebrow">RESEARCHER DOSSIER</span>
@@ -159,7 +173,7 @@ const coAuthorPubs = [
 							<dd data-i18n-lang="en">Dept. of Zoology, Univ. of Cambridge (2025–2026)</dd>
 
 							<dt class="mono">LOCATION</dt>
-							<dd class="mono">Nanjing · 32.118°N, 118.958°E</dd>
+							<dd class="mono">Nanjing · 32.1184°N, 118.9586°E</dd>
 
 							<dt class="mono">EMAIL</dt>
 							<dd class="mono dossier-emails">
@@ -467,7 +481,24 @@ const coAuthorPubs = [
 
 <style>
 	.about-shell {
-		padding-top: 3.4rem;
+		padding-top: 2.6rem;
+	}
+	.about-anchors {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.4rem;
+		padding-bottom: 1.1rem;
+		margin-bottom: 2rem;
+		border-bottom: 1px solid var(--rule);
+		font-size: 0.76rem;
+		letter-spacing: 0.06em;
+	}
+	.about-anchors a {
+		color: var(--ink-muted);
+		text-decoration: none;
+	}
+	.about-anchors a:hover {
+		color: var(--accent-pine);
 	}
 	.about-grid {
 		display: grid;

@@ -17,7 +17,7 @@ import { KITS } from '../data/kits';
 	</head>
 	<body>
 		<Header />
-		<main class="container tools-shell">
+		<main id="main-content" class="container tools-shell">
 			<header class="page-head">
 				<span class="eyebrow">SPECIFICATION SHEET // OPEN-SOURCE KITS</span>
 				<h1 data-i18n-lang="zh">开源工具与科研模板</h1>
@@ -73,8 +73,16 @@ import { KITS } from '../data/kits';
 										class="copy-btn mono"
 										data-copy-text={kit.snippet}
 									>
-										<span data-i18n-lang="zh">复制</span>
-										<span data-i18n-lang="en">Copy</span>
+										<span class="copy-stack">
+											<span class="copy-state-idle">
+												<span data-i18n-lang="zh">复制</span>
+												<span data-i18n-lang="en">Copy</span>
+											</span>
+											<span class="copy-state-done" aria-hidden="true">
+												<span data-i18n-lang="zh">已复制 ✓</span>
+												<span data-i18n-lang="en">Copied ✓</span>
+											</span>
+										</span>
 									</button>
 								</div>
 

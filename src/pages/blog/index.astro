@@ -16,12 +16,15 @@ const posts = (await getCollection('blog'))
 		const en = enMap.get(post.id);
 		return {
 			...post,
+			hasEn: Boolean(en),
 			enData: en?.data || null,
 			indexLabel: String(idx + 1).padStart(2, '0'),
 			statsZh: estimateReadingStats(post.body),
-			statsEn: estimateReadingStats(en?.body || post.body),
+			statsEn: en ? estimateReadingStats(en.body) : estimateReadingStats(post.body),
 		};
 	});
+
+const enCount = posts.filter((p) => p.hasEn).length;
 
 const categoryPairs = Array.from(
 	new Map(
@@ -49,7 +52,7 @@ const categoryPairs = Array.from(
 	</head>
 	<body>
 		<Header />
-		<main class="container page-shell">
+		<main id="main-content" class="container page-shell">
 			<header class="page-head">
 				<span class="eyebrow">ARCHIVE // RESEARCH NOTES</span>
 				<h1 data-i18n-lang="zh">全部文章</h1>
@@ -67,6 +70,9 @@ const categoryPairs = Array.from(
 						<button type="button" class="filter-btn is-active" data-cat-filter="ALL">
 							<span data-i18n-lang="zh">全部 ({posts.length})</span>
 							<span data-i18n-lang="en">All ({posts.length})</span>
+						</button>
+						<button type="button" class="filter-btn filter-btn--en-only" data-cat-filter="EN_ONLY" data-i18n-lang="en">
+							English only ({enCount})
 						</button>
 						{
 							categoryPairs.map((cat) => (
@@ -95,6 +101,7 @@ const categoryPairs = Array.from(
 						<li
 							class="archive-row"
 							data-category={post.data.category || ''}
+							data-has-en={post.hasEn ? '1' : '0'}
 							data-search={`${post.data.title} ${post.enData?.title || ''} ${post.data.description} ${post.enData?.description || ''} ${(post.data.tags || []).join(' ')} ${(post.enData?.tags || []).join(' ')}`.toLowerCase()}
 						>
 							<a class="archive-link" href={`/blog/${post.id}/`}>
@@ -105,7 +112,7 @@ const categoryPairs = Array.from(
 										{post.statsZh.minutes} 分钟 · {post.statsZh.chars.toLocaleString()} 字
 									</span>
 									<span class="archive-stat" data-i18n-lang="en">
-										{post.statsEn.minutes} min · {post.statsEn.chars.toLocaleString()} words
+										{post.statsEn.minutes} min · {post.statsEn.chars.toLocaleString()} {post.hasEn ? 'words' : 'chars'}
 									</span>
 								</div>
 								<div class="archive-main">
@@ -123,6 +130,7 @@ const categoryPairs = Array.from(
 												{post.enData?.category || post.data.category}
 											</span>
 										)}
+										{!post.hasEn && <span class="lang-badge">ZH ONLY</span>}
 										{(post.enData?.tags || post.data.tags || []).map((t) => (
 											<span class="tag-chip">{t}</span>
 										))}
@@ -131,9 +139,9 @@ const categoryPairs = Array.from(
 									<h2 class="archive-title">
 										<span data-i18n-lang="zh">{post.data.title}</span>
 										<span data-i18n-lang="en">{post.enData?.title || post.data.title}</span>
-										<span class="archive-arrow" aria-hidden="true">
-											&rarr;
-										</span>
+										<svg class="archive-arrow ui-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<path d="M5 12h14M13 6l6 6-6 6" />
+										</svg>
 									</h2>
 									<p class="archive-desc" data-i18n-lang="zh">{post.data.description}</p>
 									<p class="archive-desc" data-i18n-lang="en">
@@ -168,10 +176,10 @@ const categoryPairs = Array.from(
 		margin: 0.6rem 0 0.7rem;
 	}
 	.page-lead {
-		max-width: 680px;
+		max-width: 64ch;
 		color: var(--ink-muted);
-		font-size: 0.98rem;
-		margin-bottom: 1.6rem;
+		font-size: 0.96rem;
+		margin-bottom: 1.55rem;
 	}
 	.filter-bar {
 		display: flex;
@@ -183,7 +191,7 @@ const categoryPairs = Array.from(
 	.filter-pills {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: 7px;
 	}
 	.filter-btn {
 		appearance: none;
@@ -191,8 +199,8 @@ const categoryPairs = Array.from(
 		background: var(--bg-surface);
 		color: var(--ink-muted);
 		font-family: var(--font-sans);
-		font-size: 0.82rem;
-		padding: 5px 12px;
+		font-size: 0.8rem;
+		padding: 5px 11px;
 		border-radius: var(--radius-xs);
 		cursor: pointer;
 		transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
@@ -207,7 +215,7 @@ const categoryPairs = Array.from(
 		color: #ffffff;
 	}
 	:global(html[data-theme='dark']) .filter-btn.is-active {
-		color: #0b1316;
+		color: #0b1114;
 		font-weight: 600;
 	}
 	.filter-input {
@@ -220,7 +228,7 @@ const categoryPairs = Array.from(
 		background: var(--bg-surface);
 		color: var(--ink-primary);
 		font-family: var(--font-sans);
-		font-size: 0.84rem;
+		font-size: 0.83rem;
 		outline: none;
 	}
 	.filter-input:focus {
@@ -236,72 +244,55 @@ const categoryPairs = Array.from(
 		border-bottom: 1px solid var(--rule);
 	}
 	.archive-link {
-		position: relative;
 		display: grid;
-		grid-template-columns: 210px minmax(0, 1fr);
+		grid-template-columns: 200px minmax(0, 1fr);
 		gap: 2rem;
-		padding: 1.9rem 0.6rem 1.9rem 1.1rem;
+		padding: 1.75rem 0.9rem 1.75rem 0.85rem;
 		text-decoration: none;
 		color: inherit;
-		transition: background-color 0.2s ease;
-	}
-	.archive-link::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: 1.6rem;
-		bottom: 1.6rem;
-		width: 2.5px;
-		background: var(--accent-terra);
-		transform: scaleY(0);
-		transform-origin: top center;
-		transition: transform 0.28s var(--ease-out-expo);
+		border-radius: var(--radius-xs);
+		transition: background-color 0.18s ease;
 	}
 	.archive-link:hover {
 		background: var(--accent-pine-soft);
 	}
-	.archive-link:hover::before {
-		transform: scaleY(1);
-	}
 	.archive-meta {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		font-size: 0.8rem;
+		gap: 5px;
+		font-size: 0.78rem;
 		color: var(--ink-muted);
 	}
 	.archive-num {
-		color: var(--accent-terra);
-		font-weight: 600;
+		color: var(--ink-faint);
+		opacity: 0.72;
 	}
 	.archive-stat {
-		font-size: 0.72rem;
+		font-size: 0.71rem;
 		color: var(--ink-faint);
 	}
 	.archive-top {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 6px;
-		margin-bottom: 0.7rem;
+		margin-bottom: 0.65rem;
 	}
 	.archive-title {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
 		gap: 12px;
-		font-size: 1.38rem;
-		margin-bottom: 0.55rem;
+		font-size: 1.32rem;
+		margin-bottom: 0.5rem;
 		transition: color 0.18s ease;
 	}
 	.archive-link:hover .archive-title {
 		color: var(--accent-pine);
 	}
 	.archive-arrow {
-		font-family: var(--font-mono);
-		font-size: 1rem;
 		color: var(--ink-faint);
-		flex-shrink: 0;
-		transition: transform 0.24s var(--ease-out-expo), color 0.18s ease;
+		transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.18s ease;
 	}
 	.archive-link:hover .archive-arrow {
 		transform: translateX(4px);
@@ -309,9 +300,14 @@ const categoryPairs = Array.from(
 	}
 	.archive-desc {
 		margin: 0;
-		font-size: 0.94rem;
+		font-size: 0.92rem;
 		color: var(--ink-muted);
-		line-height: 1.75;
+		line-height: 1.72;
+		max-width: 62ch;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
 	}
 	.archive-empty {
 		padding: 3rem 0;
@@ -322,7 +318,8 @@ const categoryPairs = Array.from(
 	@media (max-width: 760px) {
 		.archive-link {
 			grid-template-columns: 1fr;
-			gap: 0.75rem;
+			gap: 0.7rem;
+			padding: 1.4rem 0.5rem;
 		}
 		.archive-meta {
 			flex-direction: row;
@@ -351,8 +348,10 @@ const categoryPairs = Array.from(
 			let visible = 0;
 			rows.forEach((row) => {
 				const cat = row.dataset.category || '';
+				const hasEn = row.dataset.hasEn === '1';
 				const hay = row.dataset.search || '';
-				const catMatch = activeCat === 'ALL' || cat === activeCat;
+				const catMatch =
+					activeCat === 'ALL' || (activeCat === 'EN_ONLY' ? hasEn : cat === activeCat);
 				const textMatch = !q || hay.includes(q);
 				const show = catMatch && textMatch;
 				row.hidden = !show;
