@@ -67,7 +67,7 @@ async function readSentIds(kv) {
 }
 
 async function sendWelcomeEmail(env, subscriber, siteOrigin) {
-	if (!env.RESEND_API_KEY) return false;
+	if (!env.RESEND_API_KEY) return { ok: false, error: 'RESEND_API_KEY not configured' };
 
 	const isEn = subscriber.lang === 'en';
 	const unsubUrl = `${siteOrigin}/api/unsubscribe?token=${encodeURIComponent(subscriber.token)}`;
@@ -143,9 +143,13 @@ async function sendWelcomeEmail(env, subscriber, siteOrigin) {
 				},
 			}),
 		});
-		return res.ok;
-	} catch {
-		return false;
+		if (!res.ok) {
+			const detail = await res.text().catch(() => '');
+			return { ok: false, error: `Resend HTTP ${res.status}: ${detail.slice(0, 200)}` };
+		}
+		return { ok: true };
+	} catch (err) {
+		return { ok: false, error: String(err?.message || err) };
 	}
 }
 
@@ -285,20 +289,13 @@ export async function onRequestPost(context) {
 	await kv.put(SUBSCRIBERS_KEY, JSON.stringify(next));
 
 	const siteOrigin = new URL(request.url).origin || 'https://ai4land.org';
-	let welcomed = false;
-	if (env.RESEND_API_KEY) {
-		if (typeof context.waitUntil === 'function') {
-			context.waitUntil(sendWelcomeEmail(env, record, siteOrigin));
-			welcomed = true;
-		} else {
-			welcomed = await sendWelcomeEmail(env, record, siteOrigin);
-		}
-	}
+	const welcomeResult = await sendWelcomeEmail(env, record, siteOrigin);
 
 	return jsonResponse({
 		ok: true,
 		alreadySubscribed: false,
-		welcomed,
+		welcomed: welcomeResult.ok,
+		...(welcomeResult.error ? { welcomeNote: welcomeResult.error } : {}),
 	});
 }
 
