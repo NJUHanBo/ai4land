@@ -78,7 +78,7 @@
 - `RESEND_API_KEY`
 - `ADMIN_TOKEN`（与 Cloudflare Pages 里填的完全一致）
 
-工作流位于 `.github/workflows/weekly-digest.yml`，默认每周一北京时间 08:30 自动检查过去 7 天的新文章：
+工作流位于 `.github/workflows/weekly-digest.yml`，默认每周一北京时间 09:00 自动检查过去 7 天的新文章：
 - 当周无新文章时自动静默跳过；
 - 有新文章时按订阅者当时在站内的语言偏好发送中文或英文周报，并在 KV 中记录已发文章 ID 避免重复发送。
 
